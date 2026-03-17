@@ -469,18 +469,18 @@ const AdminCounselors = () => {
                 className="btn-secondary text-sm w-full sm:w-auto"
                 onClick={async () => {
                 try {
-                  const res = await counselorAPI.exportTemplate();
+                  const res = await counselorAPI.export();
                   const url = window.URL.createObjectURL(new Blob([res.data]));
                   const link = document.createElement('a');
                   link.href = url;
-                  link.download = 'counselor_import_template.xlsx';
+                  link.download = 'counselors_export.xlsx';
                   document.body.appendChild(link);
                   link.click();
                   window.URL.revokeObjectURL(url);
                   link.remove();
-                  toast.success('Template downloaded');
+                  toast.success('Counselors exported');
                 } catch (error) {
-                  toast.error('Failed to download counselor template');
+                  toast.error('Failed to export counselors');
                 }
               }}
             >
@@ -666,8 +666,14 @@ const AdminCounselors = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {counselors.map((counselor) => {
             const counselorId = counselor.id || counselor._id;
-            const stats = counselorStats[counselorId];
-            const presenceStatus = stats?.presenceStatus || counselor.availability || 'OFFLINE';
+            const stats = counselorStats[counselorId] || counselor.stats;
+            // Presence status should reflect counselor clock-in/clock-out (not static availability).
+            // Anything other than OFFLINE means they are clocked in (ACTIVE / AWAY / ON_BREAK / IN_MEETING).
+            const rawPresenceStatus = stats?.presenceStatus || 'OFFLINE';
+            const isClockedIn = rawPresenceStatus && rawPresenceStatus !== 'OFFLINE';
+            const presenceStatus = isClockedIn ? 'ACTIVE' : 'OFFLINE';
+            const expertiseList = Array.isArray(counselor.expertise) ? counselor.expertise : (typeof counselor.expertise === 'string' ? [counselor.expertise] : []);
+            const languageList = Array.isArray(counselor.languages) ? counselor.languages : (typeof counselor.languages === 'string' ? [counselor.languages] : []);
             
             return (
               <div key={counselorId} className="card hover:shadow-lg transition-shadow">
@@ -685,20 +691,16 @@ const AdminCounselors = () => {
                   <div className="flex items-center gap-2">
                     <div
                       className={`w-2 h-2 rounded-full ${
-                        presenceStatus === 'ONLINE' || presenceStatus === 'ACTIVE'
+                        presenceStatus === 'ACTIVE'
                           ? 'bg-green-500 animate-pulse'
-                          : presenceStatus === 'AWAY'
-                          ? 'bg-yellow-500'
                           : 'bg-gray-400'
                       }`}
-                      title={`Status: ${presenceStatus}`}
+                      title={`Status: ${presenceStatus}${isClockedIn && rawPresenceStatus !== 'ACTIVE' ? ` (${rawPresenceStatus})` : ''}`}
                     ></div>
                     <span
                       className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        presenceStatus === 'ONLINE' || presenceStatus === 'ACTIVE'
+                        presenceStatus === 'ACTIVE'
                           ? 'bg-green-100 text-green-800'
-                          : presenceStatus === 'AWAY'
-                          ? 'bg-yellow-100 text-yellow-800'
                           : 'bg-gray-100 text-gray-800'
                       }`}
                     >
@@ -710,14 +712,14 @@ const AdminCounselors = () => {
                 {/* Expertise Tags */}
                 <div className="mb-3">
                   <div className="flex flex-wrap gap-1">
-                    {counselor.expertise?.slice(0, 3).map((exp, idx) => (
+                    {expertiseList.filter((e) => (e && String(e).trim())).slice(0, 3).map((exp, idx) => (
                       <span key={idx} className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
-                        {exp}
+                        {String(exp).trim()}
                       </span>
                     ))}
-                    {counselor.expertise?.length > 3 && (
+                    {expertiseList.length > 3 && (
                       <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
-                        +{counselor.expertise.length - 3}
+                        +{expertiseList.length - 3}
                       </span>
                     )}
                   </div>
@@ -727,13 +729,13 @@ const AdminCounselors = () => {
                 <div className="mb-3">
                   <p className="text-xs text-gray-500 mb-1">Languages</p>
                   <div className="flex flex-wrap gap-1">
-                    {counselor.languages?.slice(0, 3).map((lang, idx) => (
+                    {languageList.filter((l) => (l && String(l).trim())).slice(0, 3).map((lang, idx) => (
                       <span key={idx} className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
-                        {lang}
+                        {String(lang).trim()}
                       </span>
                     ))}
-                    {counselor.languages?.length > 3 && (
-                      <span className="text-xs text-gray-500">+{counselor.languages.length - 3} more</span>
+                    {languageList.length > 3 && (
+                      <span className="text-xs text-gray-500">+{languageList.length - 3} more</span>
                     )}
                   </div>
                 </div>
@@ -1534,11 +1536,13 @@ const AdminCounselors = () => {
                                 </td>
                                 <td className="px-4 py-2">
                                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                    lead.classification === 'RAW' ? 'bg-gray-100 text-gray-800' :
-                                    lead.classification === 'WARM' ? 'bg-orange-100 text-orange-800' :
-                                    'bg-red-100 text-red-800'
+                                    lead.classification === 'NEW' ? 'bg-gray-100 text-gray-800' :
+                                    lead.classification === 'COUNSELING_IN_PROGRESS' ? 'bg-amber-100 text-amber-800' :
+                                    lead.classification === 'PRIORITY' ? 'bg-red-100 text-red-800' :
+                                    lead.classification === 'ADMISSION_CONFIRMED' ? 'bg-green-100 text-green-800' :
+                                    'bg-gray-100 text-gray-800'
                                   }`}>
-                                    {lead.classification}
+                                    {lead.classification === 'NEW' ? 'New' : lead.classification === 'COUNSELING_IN_PROGRESS' ? 'Counseling In Progress' : lead.classification === 'PRIORITY' ? 'Priority' : lead.classification === 'ADMISSION_CONFIRMED' ? 'Admission Confirmed' : lead.classification || '—'}
                                   </span>
                                 </td>
                               </tr>

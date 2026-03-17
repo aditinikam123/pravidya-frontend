@@ -19,7 +19,10 @@ export const usePresenceTracking = (counselorId) => {
   const recordLogin = useCallback(async () => {
     try {
       const response = await presenceAPI.recordLogin();
-      setPresence(response.data.data);
+      const data = response.data?.data;
+      if (data) {
+        setPresence((prev) => ({ ...prev, ...data }));
+      }
       setIsTracking(true);
     } catch (error) {
       console.error('Failed to record login:', error);
@@ -40,11 +43,14 @@ export const usePresenceTracking = (counselorId) => {
     }
   }, [counselorId, isTracking]);
 
-  // Get current status
+  // Get current status (merge so clockInAt, breakReason etc. from API are kept)
   const refreshStatus = useCallback(async () => {
     try {
       const response = await presenceAPI.getStatus(counselorId);
-      setPresence(response.data.data);
+      const data = response.data?.data;
+      if (data) {
+        setPresence((prev) => ({ ...prev, ...data }));
+      }
     } catch (error) {
       console.error('Failed to get status:', error);
     }

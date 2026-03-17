@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { Link } from 'react-router-dom';
@@ -7,26 +7,28 @@ const AdminLogin = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const [pendingRedirect, setPendingRedirect] = useState(null);
+  const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (pendingRedirect && isAuthenticated) {
+      navigate(pendingRedirect, { replace: true });
+      setPendingRedirect(null);
+    }
+  }, [pendingRedirect, isAuthenticated, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setPendingRedirect(null);
 
     const result = await login(username, password, 'ADMIN');
-    
+
     if (result.success && result.user) {
-      // Verify role before redirecting
-      if (result.user.role === 'ADMIN') {
-        navigate('/admin/dashboard');
-      } else {
-        console.error('User role mismatch:', result.user.role);
-        // Still navigate but ProtectedRoute will handle it
-        navigate('/admin/dashboard');
-      }
+      setPendingRedirect('/admin/dashboard');
     }
-    
+
     setLoading(false);
   };
 
@@ -77,10 +79,21 @@ const AdminLogin = () => {
             </button>
           </form>
 
-          <div className="mt-6 text-center">
-            <Link to="/" className="text-sm text-primary-600 hover:text-primary-700">
-              Back to Admission Form
+          <div className="mt-6 text-center space-y-2">
+            <p className="text-sm text-gray-500">
+              Academy staff? Use your academy portal:
+            </p>
+            <Link
+              to="/pravidya/acme/veeman/login?role=ADMIN"
+              className="text-sm text-primary-600 hover:text-primary-700 font-medium"
+            >
+              Veman Academy Staff Login →
             </Link>
+            <div className="pt-2">
+              <Link to="/" className="text-sm text-gray-500 hover:text-gray-700">
+                Back to Admission Form
+              </Link>
+            </div>
           </div>
         </div>
       </div>

@@ -30,7 +30,7 @@
 ## Important Notes
 
 - **Port**: The server runs on **port 3000** (not 5173) as configured in `vite.config.js`
-- **Backend must be running**: Make sure the backend server is running on port 5000
+- **Backend must be running**: Make sure the backend server is running on port 8000
 - **Use a new terminal**: If you get permission errors, close the current terminal and open a fresh one
 
 ## Troubleshooting

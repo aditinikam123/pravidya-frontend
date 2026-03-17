@@ -122,7 +122,14 @@ export const AuthProvider = ({ children }) => {
         stack: error.stack
       });
       
-      const message = error.response?.data?.message || error.message || 'Login failed. Please check your credentials.';
+      let message = error.response?.data?.message || error.message || 'Login failed. Please check your credentials.';
+      if (error.code === 'ECONNABORTED') {
+        message = 'Login timed out. Please check that the server is running and try again.';
+      } else if (error.code === 'ERR_NETWORK' || error.message?.includes('Network Error')) {
+        message = 'Cannot reach server. Please ensure the backend is running (e.g. on port 8000) and try again.';
+      } else if (error.response?.status === 404) {
+        message = 'Login endpoint not found. Please restart the backend server and try again.';
+      }
       toast.error(message);
       return { success: false, error: message };
     }

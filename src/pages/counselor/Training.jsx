@@ -1,9 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
+import { Video, FileText, FileSpreadsheet, Presentation, Link2, File, Search, Clock, BookOpen, Book, Building2, X } from 'lucide-react';
 import { trainingModuleAPI } from '../../services/api';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+const CONTENT_TYPE_ICONS = { VIDEO: Video, PDF: FileText, DOCUMENT: FileText, EXCEL: FileSpreadsheet, PPT: Presentation, LINK: Link2 };
+
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
 
 function formatDuration(minutes) {
   if (!minutes) return '0:00';
@@ -107,10 +110,7 @@ const CounselorTraining = () => {
     }
   };
 
-  const getContentTypeIcon = (contentType) => {
-    const map = { VIDEO: '🎥', PDF: '📄', DOCUMENT: '📘', EXCEL: '📊', PPT: '🖼️', LINK: '🔗' };
-    return map[contentType] ?? '📄';
-  };
+  const getContentTypeIconComponent = (contentType) => CONTENT_TYPE_ICONS[contentType] || File;
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -278,7 +278,7 @@ const CounselorTraining = () => {
 
       <div className="flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-[200px] max-w-md">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" aria-hidden="true">🔍</span>
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
           <input
             type="text"
             placeholder="Search modules..."
@@ -438,7 +438,7 @@ const CounselorTraining = () => {
                       return (
                         <div key={module.id} className="flex items-center gap-4 p-3 hover:bg-gray-50">
                           <div className="w-12 h-12 flex-shrink-0 rounded-lg bg-gray-100 flex items-center justify-center text-2xl">
-                            {module.contentType === 'VIDEO' ? '🎥' : getContentTypeIcon(module.contentType)}
+                            {(() => { const Icon = getContentTypeIconComponent(module.contentType); return <Icon className="w-5 h-5 text-gray-600" strokeWidth={1.5} />; })()}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="font-medium text-gray-900">{module.title}</div>
@@ -526,7 +526,7 @@ const CounselorTraining = () => {
                               {thumb ? (
                                 <img src={thumb} alt="" className="absolute inset-0 w-full h-full object-cover" />
                               ) : (
-                                <div className="w-full h-full flex items-center justify-center text-5xl text-gray-600">🎥</div>
+                                <div className="w-full h-full flex items-center justify-center text-gray-600"><Video className="w-12 h-12" strokeWidth={1.5} /></div>
                               )}
                               <div className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none">
                                 <div className="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center shadow-lg pointer-events-none">
@@ -556,14 +556,14 @@ const CounselorTraining = () => {
                       return (
                         <div key={module.id} className="rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-md hover:shadow-lg transition-all duration-200 p-4 flex flex-col h-full">
                           <div className="flex items-start justify-between mb-4">
-                            <div className="text-4xl">{getContentTypeIcon(module.contentType)}</div>
+                            {(() => { const Icon = getContentTypeIconComponent(module.contentType); return <Icon className="w-10 h-10 text-gray-600" strokeWidth={1.5} />; })()}
                             <span className={`px-2 py-1 text-xs font-medium rounded ${getStatusColor(status)}`}>{status.replace('_', ' ')}</span>
                           </div>
                           <h3 className="text-lg font-semibold text-gray-900 mb-2">{module.title}</h3>
                           {module.description && !isCompact && <p className="text-sm text-gray-600 mb-4 line-clamp-2">{module.description}</p>}
                           {!isCompact && (
                             <div className="flex justify-between items-center text-sm text-gray-500 mb-4">
-                              <span>{module.duration ? `⏱️ ${module.duration} min` : '⏱️ N/A'}</span>
+                              <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {module.duration ? `${module.duration} min` : 'N/A'}</span>
                               <span>Uploaded {format(new Date(module.createdAt), 'MMM d, yyyy h:mm a')}</span>
                             </div>
                           )}
@@ -590,24 +590,24 @@ const CounselorTraining = () => {
                 <h2 className="text-2xl font-bold text-gray-900">{selectedModule.title}</h2>
                 <div className="flex flex-wrap gap-2 mt-1">
                   {selectedModule.institution && (
-                    <span className="text-sm text-gray-600 px-2 py-1 bg-blue-100 rounded">
-                      📚 {selectedModule.institution.name}
+                    <span className="text-sm text-gray-600 px-2 py-1 bg-blue-100 rounded inline-flex items-center gap-1">
+                      <BookOpen className="w-3.5 h-3.5" /> {selectedModule.institution.name}
                     </span>
                   )}
                   {selectedModule.course && (
-                    <span className="text-sm text-gray-600 px-2 py-1 bg-purple-100 rounded">
-                      📖 {selectedModule.course.name}
+                    <span className="text-sm text-gray-600 px-2 py-1 bg-purple-100 rounded inline-flex items-center gap-1">
+                      <Book className="w-3.5 h-3.5" /> {selectedModule.course.name}
                     </span>
                   )}
                   {selectedModule.school && (
-                    <span className="text-sm text-gray-600 px-2 py-1 bg-green-100 rounded">
-                      🏫 {selectedModule.school.name}
+                    <span className="text-sm text-gray-600 px-2 py-1 bg-green-100 rounded inline-flex items-center gap-1">
+                      <Building2 className="w-3.5 h-3.5" /> {selectedModule.school.name}
                     </span>
                   )}
                 </div>
               </div>
-              <button onClick={() => setShowDetail(false)} className="text-gray-500 hover:text-gray-700">
-                ✕
+              <button onClick={() => setShowDetail(false)} className="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100" aria-label="Close">
+                <X className="w-5 h-5" strokeWidth={2} />
               </button>
             </div>
 
@@ -637,7 +637,7 @@ const CounselorTraining = () => {
             {/* Content: Video embed, PDF/view link, Document/Excel download */}
             <div className="space-y-3 mb-6">
               {(() => {
-                const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace('/api', '');
+                const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace('/api', '');
                 const getFileUrl = (url) => {
                   if (!url) return null;
                   if (url.startsWith('http://') || url.startsWith('https://')) return url;
@@ -651,7 +651,7 @@ const CounselorTraining = () => {
                 if (linkUrl && type === 'LINK') {
                   return (
                     <a href={linkUrl} target="_blank" rel="noopener noreferrer" className="block p-3 border rounded-lg hover:bg-gray-50">
-                      <span className="text-lg mr-2">🔗</span>
+                      <Link2 className="w-5 h-5 mr-2 inline-block text-gray-600" />
                       <span className="text-blue-600 hover:underline">Open Link</span>
                     </a>
                   );
@@ -698,7 +698,7 @@ const CounselorTraining = () => {
                     if (isDriveUrl(fileUrl)) {
                       return (
                         <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="block p-3 border rounded-lg hover:bg-gray-50">
-                          <span className="text-lg mr-2">🎥</span>
+                          <Video className="w-5 h-5 mr-2 inline-block text-gray-600" />
                           <span className="text-blue-600 hover:underline">Open video (Google Drive)</span>
                         </a>
                       );
@@ -714,14 +714,14 @@ const CounselorTraining = () => {
                   if (isPdf) {
                     return (
                       <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="block p-3 border rounded-lg hover:bg-gray-50">
-                        <span className="text-lg mr-2">📄</span>
+                        <FileText className="w-5 h-5 mr-2 inline-block text-gray-600" />
                         <span className="text-blue-600 hover:underline">Open PDF in new tab</span>
                       </a>
                     );
                   }
                   return (
                     <a href={fileUrl} download className="block p-3 border rounded-lg hover:bg-gray-50">
-                      <span className="text-lg mr-2">{type === 'EXCEL' ? '📊' : type === 'PPT' ? '🖼️' : '📘'}</span>
+                      {(() => { const Icon = type === 'EXCEL' ? FileSpreadsheet : type === 'PPT' ? Presentation : FileText; return <Icon className="w-5 h-5 mr-2 inline-block text-gray-600" />; })()}
                       <span className="text-blue-600 hover:underline">Download {type === 'EXCEL' ? 'Excel' : type === 'PPT' ? 'Presentation' : 'Document'}</span>
                     </a>
                   );

@@ -2,7 +2,7 @@
 
 ## Prerequisites
 - Node.js v16+ installed
-- Backend server running on port 5000
+- Backend server running on port 8000
 
 ## Installation Steps
 
@@ -16,7 +16,7 @@
    cp .env.example .env
    ```
    Edit `.env` and verify:
-   - `VITE_API_URL=http://localhost:5000/api`
+   - `VITE_API_URL=http://localhost:8000/api`
 
 3. **Start development server**
    ```bash

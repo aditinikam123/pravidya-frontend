@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
+import { CheckCircle, XCircle, Circle, RefreshCw, AlertTriangle, CircleDot } from 'lucide-react';
 import { managementAPI, presenceAPI } from '../../services/api';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
+import { formatDuration, formatTimeOnly, formatDateTime } from '../../utils/format';
 
 const ManagementDashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
@@ -45,8 +47,8 @@ const ManagementDashboard = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Management Dashboard</h1>
-          <p className="text-gray-600 mt-1">Overview & Analytics</p>
+          <h1 className="text-3xl font-bold text-slate-900">Management Dashboard</h1>
+          <p className="text-slate-600 mt-1">Overview & Analytics</p>
         </div>
         <input
           type="date"
@@ -61,13 +63,13 @@ const ManagementDashboard = () => {
         <div className="card">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Present Today</p>
+              <p className="text-sm text-slate-600">Present Today</p>
               <p className="text-3xl font-bold text-green-600 mt-1">
                 {dashboardData?.attendance?.present || 0}
               </p>
             </div>
-            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">✅</span>
+            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center text-green-600">
+              <CheckCircle className="w-7 h-7" aria-hidden />
             </div>
           </div>
         </div>
@@ -75,13 +77,13 @@ const ManagementDashboard = () => {
         <div className="card">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Absent Today</p>
+              <p className="text-sm text-slate-600">Absent Today</p>
               <p className="text-3xl font-bold text-red-600 mt-1">
                 {dashboardData?.attendance?.absent || 0}
               </p>
             </div>
-            <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">❌</span>
+            <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center text-red-600">
+              <XCircle className="w-7 h-7" aria-hidden />
             </div>
           </div>
         </div>
@@ -89,13 +91,13 @@ const ManagementDashboard = () => {
         <div className="card">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Active Now</p>
+              <p className="text-sm text-slate-600">Active Now</p>
               <p className="text-3xl font-bold text-blue-600 mt-1">
                 {dashboardData?.attendance?.active || 0}
               </p>
             </div>
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">🟢</span>
+            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
+              <CircleDot className="w-7 h-7" aria-hidden />
             </div>
           </div>
         </div>
@@ -103,13 +105,13 @@ const ManagementDashboard = () => {
         <div className="card">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Reassignments</p>
+              <p className="text-sm text-slate-600">Reassignments</p>
               <p className="text-3xl font-bold text-yellow-600 mt-1">
                 {dashboardData?.reassignments?.count || 0}
               </p>
             </div>
-            <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">🔄</span>
+            <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center text-yellow-600">
+              <RefreshCw className="w-7 h-7" aria-hidden />
             </div>
           </div>
         </div>
@@ -117,39 +119,42 @@ const ManagementDashboard = () => {
 
       {/* Presence Status Breakdown */}
       <div className="card">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Presence Status</h2>
+        <h2 className="text-xl font-semibold text-slate-900 mb-4">Presence Status</h2>
         <div className="grid grid-cols-3 gap-4">
           <div className="text-center p-4 bg-green-50 rounded-lg">
             <p className="text-2xl font-bold text-green-600">{dashboardData?.presence?.active || 0}</p>
-            <p className="text-sm text-gray-600 mt-1">Active</p>
+            <p className="text-sm text-slate-600 mt-1">Active</p>
           </div>
           <div className="text-center p-4 bg-yellow-50 rounded-lg">
             <p className="text-2xl font-bold text-yellow-600">{dashboardData?.presence?.away || 0}</p>
-            <p className="text-sm text-gray-600 mt-1">Away</p>
+            <p className="text-sm text-slate-600 mt-1">Away</p>
           </div>
-          <div className="text-center p-4 bg-gray-50 rounded-lg">
-            <p className="text-2xl font-bold text-gray-600">{dashboardData?.presence?.offline || 0}</p>
-            <p className="text-sm text-gray-600 mt-1">Offline</p>
+          <div className="text-center p-4 bg-slate-50 rounded-lg">
+            <p className="text-2xl font-bold text-slate-600">{dashboardData?.presence?.offline || 0}</p>
+            <p className="text-sm text-slate-600 mt-1">Offline</p>
           </div>
         </div>
       </div>
 
       {/* Inactivity Alerts */}
       <div className="card">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Inactivity Alerts</h2>
+        <h2 className="text-xl font-semibold text-slate-900 mb-4">Inactivity Alerts</h2>
         
         {dashboardData?.alerts?.awayCounselors?.length > 0 && (
           <div className="mb-6">
-            <h3 className="font-medium text-yellow-800 mb-2">⚠️ Away Counselors ({dashboardData.alerts.awayCounselors.length})</h3>
+            <h3 className="font-medium text-yellow-800 mb-2 flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 flex-shrink-0" aria-hidden />
+              Away Counselors ({dashboardData.alerts.awayCounselors.length})
+            </h3>
             <div className="space-y-2">
               {dashboardData.alerts.awayCounselors.map((counselor) => (
                 <div key={counselor.id} className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
                   <div>
                     <p className="font-medium">{counselor.name}</p>
-                    <p className="text-sm text-gray-600">Inactive for {counselor.inactiveMinutes} minutes</p>
+                    <p className="text-sm text-slate-600">Inactive for {formatDuration(counselor.inactiveMinutes)}</p>
                   </div>
                   <span className="text-sm text-yellow-700">
-                    Last active: {counselor.lastActivity ? new Date(counselor.lastActivity).toLocaleTimeString() : 'N/A'}
+                    Last active: {formatTimeOnly(counselor.lastActivity)}
                   </span>
                 </div>
               ))}
@@ -159,16 +164,19 @@ const ManagementDashboard = () => {
 
         {dashboardData?.alerts?.offlineCounselors?.length > 0 && (
           <div>
-            <h3 className="font-medium text-red-800 mb-2">🔴 Offline Counselors ({dashboardData.alerts.offlineCounselors.length})</h3>
+            <h3 className="font-medium text-red-800 mb-2 flex items-center gap-2">
+              <Circle className="w-5 h-5 flex-shrink-0" aria-hidden />
+              Offline Counselors ({dashboardData.alerts.offlineCounselors.length})
+            </h3>
             <div className="space-y-2">
               {dashboardData.alerts.offlineCounselors.map((counselor) => (
                 <div key={counselor.id} className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
                   <div>
                     <p className="font-medium">{counselor.name}</p>
-                    <p className="text-sm text-gray-600">Went offline</p>
+                    <p className="text-sm text-slate-600">Went offline</p>
                   </div>
                   <span className="text-sm text-red-700">
-                    Last seen: {counselor.lastActivity ? new Date(counselor.lastActivity).toLocaleTimeString() : 'N/A'}
+                    Last seen: {formatTimeOnly(counselor.lastActivity)}
                   </span>
                 </div>
               ))}
@@ -177,14 +185,14 @@ const ManagementDashboard = () => {
         )}
 
         {(!dashboardData?.alerts?.awayCounselors?.length && !dashboardData?.alerts?.offlineCounselors?.length) && (
-          <p className="text-gray-500 text-center py-4">No inactivity alerts</p>
+          <p className="text-slate-500 text-center py-4">No inactivity alerts</p>
         )}
       </div>
 
       {/* Appointment Reassignments */}
       {dashboardData?.reassignments?.count > 0 && (
         <div className="card">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">
+          <h2 className="text-xl font-semibold text-slate-900 mb-4">
             Appointments Requiring Reassignment ({dashboardData.reassignments.count})
           </h2>
           <div className="space-y-4">
@@ -193,10 +201,10 @@ const ManagementDashboard = () => {
                 <div className="flex justify-between items-start">
                   <div>
                     <p className="font-medium">{session.lead?.studentName}</p>
-                    <p className="text-sm text-gray-600">Parent: {session.lead?.parentName}</p>
-                    <p className="text-sm text-gray-600">Mobile: {session.lead?.parentMobile}</p>
-                    <p className="text-sm text-gray-600 mt-2">
-                      Scheduled: {new Date(session.scheduledDate).toLocaleString()}
+                    <p className="text-sm text-slate-600">Parent: {session.lead?.parentName}</p>
+                    <p className="text-sm text-slate-600">Mobile: {session.lead?.parentMobile}</p>
+                    <p className="text-sm text-slate-600 mt-2">
+                      Scheduled: {formatDateTime(session.scheduledDate)}
                     </p>
                     <p className="text-sm text-red-600 mt-1">
                       Previous Counselor: {session.counselor?.user?.username}
@@ -220,37 +228,37 @@ const ManagementDashboard = () => {
 
       {/* Training Statistics */}
       <div className="card">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Training Progress</h2>
+        <h2 className="text-xl font-semibold text-slate-900 mb-4">Training Progress</h2>
         <div className="grid grid-cols-3 gap-4">
-          <div className="text-center p-4 bg-gray-50 rounded-lg">
-            <p className="text-2xl font-bold text-gray-600">{dashboardData?.training?.notStarted || 0}</p>
-            <p className="text-sm text-gray-600 mt-1">Not Started</p>
+          <div className="text-center p-4 bg-slate-50 rounded-lg">
+            <p className="text-2xl font-bold text-slate-600">{dashboardData?.training?.notStarted || 0}</p>
+            <p className="text-sm text-slate-600 mt-1">Not Started</p>
           </div>
           <div className="text-center p-4 bg-blue-50 rounded-lg">
             <p className="text-2xl font-bold text-blue-600">{dashboardData?.training?.inProgress || 0}</p>
-            <p className="text-sm text-gray-600 mt-1">In Progress</p>
+            <p className="text-sm text-slate-600 mt-1">In Progress</p>
           </div>
           <div className="text-center p-4 bg-green-50 rounded-lg">
             <p className="text-2xl font-bold text-green-600">{dashboardData?.training?.completed || 0}</p>
-            <p className="text-sm text-gray-600 mt-1">Completed</p>
+            <p className="text-sm text-slate-600 mt-1">Completed</p>
           </div>
         </div>
       </div>
 
       {/* Question-Response Statistics */}
       <div className="card">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Question-Response System</h2>
+        <h2 className="text-xl font-semibold text-slate-900 mb-4">Question-Response System</h2>
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <p className="text-sm text-gray-600">Total Questions</p>
-            <p className="text-2xl font-bold text-gray-900">{dashboardData?.questions?.total || 0}</p>
+            <p className="text-sm text-slate-600">Total Questions</p>
+            <p className="text-2xl font-bold text-slate-900">{dashboardData?.questions?.total || 0}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-600">Total Responses</p>
-            <p className="text-2xl font-bold text-gray-900">{dashboardData?.questions?.responses || 0}</p>
+            <p className="text-sm text-slate-600">Total Responses</p>
+            <p className="text-2xl font-bold text-slate-900">{dashboardData?.questions?.responses || 0}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-600">Total Score</p>
+            <p className="text-sm text-slate-600">Total Score</p>
             <p className="text-2xl font-bold text-blue-600">{dashboardData?.questions?.totalScore || 0}</p>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { BookOpen, Book, Building2, Clock, Users } from 'lucide-react';
 import { trainingModuleAPI, institutionAPI, courseAPI, counselorAPI } from '../../services/api';
 import toast from 'react-hot-toast';
 import { formatDistanceToNow } from 'date-fns';
@@ -11,7 +12,7 @@ function formatDuration(minutes) {
   return `${h}:${String(m).padStart(2, '0')}:00`;
 }
 
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
 
 function getVideoThumbnail(module) {
   if (module?.thumbnail) return module.thumbnail;
@@ -413,13 +414,13 @@ const AdminTraining = () => {
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">{module.title}</h3>
                 {module.description && <p className="text-sm text-gray-600 mb-4 line-clamp-2">{module.description}</p>}
                 <div className="flex flex-wrap gap-2 text-xs text-gray-500 mb-4">
-                  {module.institution && <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded">📚 {module.institution.name}</span>}
-                  {module.course && <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded">📖 {module.course.name}</span>}
-                  {module.school && <span className="px-2 py-1 bg-green-100 text-green-800 rounded">🏫 {module.school.name}</span>}
+                  {module.institution && <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded inline-flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" /> {module.institution.name}</span>}
+                  {module.course && <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded inline-flex items-center gap-1"><Book className="w-3.5 h-3.5" /> {module.course.name}</span>}
+                  {module.school && <span className="px-2 py-1 bg-green-100 text-green-800 rounded inline-flex items-center gap-1"><Building2 className="w-3.5 h-3.5" /> {module.school.name}</span>}
                 </div>
                 <div className="flex justify-between items-center text-sm text-gray-500 mb-4">
-                  <span>{module.duration ? `⏱️ ${module.duration} min` : '⏱️ N/A'}</span>
-                  <span>👥 {module._count?.progress || 0} learners</span>
+                  <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {module.duration ? `${module.duration} min` : 'N/A'}</span>
+                  <span className="inline-flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {module._count?.progress || 0} learners</span>
                 </div>
                 <div className="flex gap-2">
                   <button onClick={() => handleEdit(module)} className="btn-secondary flex-1 text-sm">Edit</button>

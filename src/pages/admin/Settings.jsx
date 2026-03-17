@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 
 const FORM_CONFIGS = {
   counselorFields: {
-    title: '👥 Counselor Form',
+    title: 'Counselor Form',
     desc: 'Fields when adding/editing counselors. Username, Email, and Password are always required for new accounts.',
     labels: {
       username: 'Username',
@@ -23,24 +23,29 @@ const FORM_CONFIGS = {
     requiredWhenShownAlways: ['username', 'email', 'password', 'fullName', 'mobile', 'expertise', 'languages'],
   },
   institutionFields: {
-    title: '🏫 Institution Form',
-    desc: 'Fields when creating/editing institutions (schools & colleges).',
+    title: 'Institution Form',
+    desc: 'Fields when creating/editing institutions (schools & colleges). Partitioned by type.',
     requiredAlways: ['name', 'type'],
     labels: {
       name: 'Name',
       type: 'Type (School/College)',
       address: 'Address',
+      pincode: 'Pincode',
       city: 'City',
       state: 'State',
       isActive: 'Active Status',
       logoUrl: 'Logo',
-      boardsOffered: 'Boards Offered',
+      boardsOffered: 'Select board(s)',
       standardsAvailable: 'Standards Available',
       streamsOffered: 'Streams Offered',
       admissionsOpen: 'Admissions Open',
       boardGradeMap: 'Board & Grade Map (schools)',
     },
     requiredForNew: [],
+    partition: {
+      school: ['name', 'type', 'address', 'pincode', 'city', 'state', 'isActive', 'logoUrl', 'boardsOffered', 'standardsAvailable', 'boardGradeMap', 'admissionsOpen'],
+      college: ['name', 'type', 'address', 'pincode', 'city', 'state', 'isActive', 'logoUrl', 'streamsOffered', 'admissionsOpen'],
+    },
   },
   courseFields: {
     title: '🎓 College Course Form',
@@ -53,35 +58,6 @@ const FORM_CONFIGS = {
       duration: 'Duration',
       eligibility: 'Eligibility',
       isActive: 'Active',
-    },
-    requiredForNew: [],
-  },
-  schoolCourseFields: {
-    title: '🏫 School Admission Form',
-    desc: 'Fields when adding admission entries to schools. Everything is created at once (board, standard, stream, etc.).',
-    requiredAlways: ['board', 'standardRange'],
-    labels: {
-      board: 'Board',
-      standardRange: 'Standard Range',
-      stream: 'Stream (for 11–12)',
-      seats: 'Seats',
-      admissionsOpen: 'Admissions Open',
-    },
-    requiredForNew: [],
-  },
-  schoolFields: {
-    title: '🏛️ School Onboarding Form',
-    desc: 'Fields when adding/editing schools in School Onboarding. Matches the form UI.',
-    requiredAlways: ['name'],
-    labels: {
-      name: 'Institution Name',
-      type: 'Type (School/College)',
-      logo: 'Logo',
-      boards: 'Boards',
-      address: 'Address',
-      city: 'City',
-      state: 'State',
-      active: 'Active',
     },
     requiredForNew: [],
   },
@@ -109,6 +85,31 @@ const FORM_CONFIGS = {
     requiredForNew: ['institution', 'course'],
     requiredAlways: ['institution', 'course', 'parentName', 'parentMobile', 'parentEmail', 'parentCity', 'preferredLanguage', 'studentName', 'dateOfBirth', 'gender', 'currentClass', 'academicYear', 'preferredCounselingMode'],
   },
+  createLeadFormFields: {
+    title: '➕ Add New Lead Form (Admin)',
+    desc: 'Fields shown on the Add New Lead form (Admin → Leads → Add New Lead). You can show/hide each field and choose whether it is required when shown.',
+    labels: {
+      parentName: 'Parent Name',
+      parentMobile: 'Mobile Number',
+      parentEmail: 'Email',
+      parentCity: 'City',
+      preferredLanguage: 'Preferred Language',
+      studentName: 'Student Name',
+      dateOfBirth: 'Date of Birth',
+      gender: 'Gender',
+      currentClass: 'Previously Completed Class',
+      boardUniversity: 'Previous Board / University',
+      marksPercentage: 'Previous Marks / Percentage',
+      previousSchooling: 'Previous Schooling (toggle)',
+      academicSection: 'Academic Details section',
+      course: 'Course',
+      academicYear: 'Academic Year',
+      preferredCounselingMode: 'Counseling Mode',
+      notes: 'Notes',
+    },
+    requiredForNew: [],
+    requiredAlways: [],
+  },
 };
 
 const getDefaultRequiredFields = (config) => {
@@ -119,25 +120,56 @@ const getDefaultRequiredFields = (config) => {
   return Object.fromEntries(keys.map((k) => [k, true]));
 };
 
+const filterOutColorCustomField = (arr) => (Array.isArray(arr) ? arr.filter((f) => f && f.key !== 'color') : []);
+
 const defaultState = () => ({
   counselorFields: { username: true, email: true, password: true, fullName: true, mobile: true, expertise: true, languages: true, availability: true, maxCapacity: true, schoolId: true, customFields: [], requiredFields: getDefaultRequiredFields(FORM_CONFIGS.counselorFields) },
-  institutionFields: { name: true, type: true, address: true, city: true, state: true, isActive: true, logoUrl: true, boardsOffered: true, standardsAvailable: true, streamsOffered: true, admissionsOpen: true, boardGradeMap: true, customFields: [], requiredFields: getDefaultRequiredFields(FORM_CONFIGS.institutionFields) },
+  institutionFields: { name: true, type: true, address: true, pincode: true, city: true, state: true, isActive: true, logoUrl: true, boardsOffered: true, standardsAvailable: true, streamsOffered: true, admissionsOpen: true, boardGradeMap: true, customFields: [], schoolCustomFields: [], collegeCustomFields: [], requiredFields: getDefaultRequiredFields(FORM_CONFIGS.institutionFields) },
   courseFields: { name: true, code: true, description: true, duration: true, eligibility: true, isActive: true, customFields: [], requiredFields: getDefaultRequiredFields(FORM_CONFIGS.courseFields) },
-  schoolCourseFields: { board: true, standardRange: true, stream: true, seats: true, admissionsOpen: true, customFields: [], requiredFields: getDefaultRequiredFields(FORM_CONFIGS.schoolCourseFields) },
-  schoolFields: { name: true, type: true, logo: true, boards: true, address: true, city: true, state: true, active: true, customFields: [], requiredFields: getDefaultRequiredFields(FORM_CONFIGS.schoolFields) },
   admissionFormFields: { parentName: true, parentMobile: true, parentEmail: true, parentCity: true, preferredLanguage: true, studentName: true, dateOfBirth: true, gender: true, currentClass: true, boardUniversity: true, marksPercentage: true, institution: true, course: true, academicYear: true, preferredCounselingMode: true, notes: true, customFields: [], requiredFields: getDefaultRequiredFields(FORM_CONFIGS.admissionFormFields) },
+  createLeadFormFields: {
+    parentName: true,
+    parentMobile: true,
+    parentEmail: true,
+    parentCity: true,
+    preferredLanguage: true,
+    studentName: true,
+    dateOfBirth: true,
+    gender: true,
+    currentClass: true,
+    boardUniversity: true,
+    marksPercentage: true,
+    previousSchooling: true,
+    academicSection: true,
+    course: true,
+    academicYear: true,
+    preferredCounselingMode: true,
+    notes: true,
+    customFields: [],
+    requiredFields: getDefaultRequiredFields(FORM_CONFIGS.createLeadFormFields),
+    dropdownOptions: {
+      preferredLanguage: ['English', 'Hindi', 'Kannada', 'Telugu', 'Marathi', 'Tamil', 'Other'],
+      preferredCounselingMode: ['Online', 'Offline'],
+    },
+  },
 });
 
 const AdminSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [expanded, setExpanded] = useState({ counselorFields: true, courseFields: true, schoolCourseFields: true });
+  const [savingFormKey, setSavingFormKey] = useState(null);
+  const [leadAssignmentMode, setLeadAssignmentMode] = useState('language');
+  const [savingLeadAssignment, setSavingLeadAssignment] = useState(false);
+  const [expanded, setExpanded] = useState({ counselorFields: true, courseFields: true, admissionFormFields: true, createLeadFormFields: true });
   const [activeTab, setActiveTab] = useState('customizeForm');
   const [trinityExpanded, setTrinityExpanded] = useState(true);
   const [formFields, setFormFields] = useState(defaultState());
+  // Local input state for editing dropdown options of core fields (e.g. preferredLanguage, Counseling Mode).
+  const [dropdownOptionInputs, setDropdownOptionInputs] = useState({});
   // Add field modal (like reference design)
   const [showAddFieldModal, setShowAddFieldModal] = useState(false);
   const [addFieldFormKey, setAddFieldFormKey] = useState(null);
+  const [addFieldPartition, setAddFieldPartition] = useState(null); // 'school' | 'college' for institutionFields only
   const [addFieldForm, setAddFieldForm] = useState({
     title: '',
     placeholder: '',
@@ -147,8 +179,10 @@ const AdminSettings = () => {
     required: false,
   });
 
-  const openAddFieldModal = (formKey) => {
+
+  const openAddFieldModal = (formKey, partition = null) => {
     setAddFieldFormKey(formKey);
+    setAddFieldPartition(partition);
     setAddFieldForm({ title: '', placeholder: '', type: 'text', options: [], optionsInput: '', required: false });
     setShowAddFieldModal(true);
   };
@@ -156,6 +190,7 @@ const AdminSettings = () => {
   const closeAddFieldModal = () => {
     setShowAddFieldModal(false);
     setAddFieldFormKey(null);
+    setAddFieldPartition(null);
   };
 
   const addOptionToField = (opt) => {
@@ -184,9 +219,12 @@ const AdminSettings = () => {
       toast.error('Please enter a valid field name');
       return;
     }
-    const customFields = formFields[addFieldFormKey]?.customFields || [];
-    if (customFields.some((f) => f.key === key)) {
-      toast.error('This field already exists');
+    const isInstitutionPartition = addFieldFormKey === 'institutionFields' && addFieldPartition;
+    const customFieldsArray = isInstitutionPartition
+      ? (formFields[addFieldFormKey]?.[addFieldPartition + 'CustomFields'] || [])
+      : (formFields[addFieldFormKey]?.customFields || []);
+    if (customFieldsArray.some((f) => f.key === key)) {
+      toast.error('This field already exists in this section');
       return;
     }
     const type = addFieldForm.type;
@@ -203,13 +241,26 @@ const AdminSettings = () => {
       type,
       ...(options?.length ? { options } : {}),
     };
-    setFormFields((prev) => ({
-      ...prev,
-      [addFieldFormKey]: {
-        ...prev[addFieldFormKey],
-        customFields: [...(prev[addFieldFormKey]?.customFields || []), newField],
-      },
-    }));
+    setFormFields((prev) => {
+      const base = prev[addFieldFormKey] || {};
+      if (isInstitutionPartition) {
+        const partitionKey = addFieldPartition + 'CustomFields';
+        return {
+          ...prev,
+          [addFieldFormKey]: {
+            ...base,
+            [partitionKey]: [...(base[partitionKey] || []), newField],
+          },
+        };
+      }
+      return {
+        ...prev,
+        [addFieldFormKey]: {
+          ...base,
+          customFields: [...(base.customFields || []), newField],
+        },
+      };
+    });
     closeAddFieldModal();
     toast('Click "Save All Settings" to apply changes to forms', { icon: '💾', duration: 4000 });
   };
@@ -223,10 +274,18 @@ const AdminSettings = () => {
     try {
       const res = await adminAPI.getSettings();
       const data = res.data?.data || {};
+      if (data.leadAssignmentMode) {
+        setLeadAssignmentMode(data.leadAssignmentMode);
+      }
       const next = defaultState();
       Object.keys(next).forEach((key) => {
         if (data[key] && typeof data[key] === 'object') {
           next[key] = { ...next[key], ...data[key] };
+          if (key === 'institutionFields') {
+            next[key].customFields = filterOutColorCustomField(next[key].customFields);
+            next[key].schoolCustomFields = filterOutColorCustomField(next[key].schoolCustomFields);
+            next[key].collegeCustomFields = filterOutColorCustomField(next[key].collegeCustomFields);
+          }
           // Enforce requiredWhenShownAlways fields stay true for counselor
           const config = FORM_CONFIGS[key];
           const whenShownAlways = config?.requiredWhenShownAlways || [];
@@ -275,32 +334,72 @@ const AdminSettings = () => {
     return rf[fieldKey] === true;
   };
 
-  const toggleCustomFieldRequired = (formKey, customKey) => {
-    setFormFields((prev) => ({
-      ...prev,
-      [formKey]: {
-        ...prev[formKey],
-        customFields: (prev[formKey]?.customFields || []).map((f) =>
-          f.key === customKey ? { ...f, required: !(f.required === true) } : f
-        ),
-      },
-    }));
+  const getCustomFieldsArray = (formKey, partition) => {
+    let arr = [];
+    if (formKey === 'institutionFields' && (partition === 'school' || partition === 'college')) {
+      arr = formFields[formKey]?.[partition + 'CustomFields'] || [];
+    } else {
+      arr = formFields[formKey]?.customFields || [];
+    }
+    return filterOutColorCustomField(arr);
   };
 
-  const removeCustomField = (formKey, key) => {
-    setFormFields((prev) => ({
-      ...prev,
-      [formKey]: {
-        ...prev[formKey],
-        customFields: (prev[formKey]?.customFields || []).filter((f) => f.key !== key),
-      },
-    }));
+  const toggleCustomFieldRequired = (formKey, customKey, partition = null) => {
+    setFormFields((prev) => {
+      const base = prev[formKey] || {};
+      if (formKey === 'institutionFields' && (partition === 'school' || partition === 'college')) {
+        const partitionKey = partition + 'CustomFields';
+        const arr = base[partitionKey] || [];
+        return {
+          ...prev,
+          [formKey]: {
+            ...base,
+            [partitionKey]: arr.map((f) =>
+              f.key === customKey ? { ...f, required: !(f.required === true) } : f
+            ),
+          },
+        };
+      }
+      return {
+        ...prev,
+        [formKey]: {
+          ...base,
+          customFields: (base.customFields || []).map((f) =>
+            f.key === customKey ? { ...f, required: !(f.required === true) } : f
+          ),
+        },
+      };
+    });
+  };
+
+  const removeCustomField = (formKey, key, partition = null) => {
+    setFormFields((prev) => {
+      const base = prev[formKey] || {};
+      if (formKey === 'institutionFields' && (partition === 'school' || partition === 'college')) {
+        const partitionKey = partition + 'CustomFields';
+        return {
+          ...prev,
+          [formKey]: {
+            ...base,
+            [partitionKey]: (base[partitionKey] || []).filter((f) => f.key !== key),
+          },
+        };
+      }
+      return {
+        ...prev,
+        [formKey]: {
+          ...base,
+          customFields: (base.customFields || []).filter((f) => f.key !== key),
+        },
+      };
+    });
   };
 
   const handleSave = async () => {
     setSaving(true);
     try {
       const toSave = { ...formFields };
+      const payload = { ...toSave, leadAssignmentMode };
       // Enforce requiredWhenShownAlways for counselor before save
       const whenShownAlways = FORM_CONFIGS.counselorFields?.requiredWhenShownAlways || [];
       if (whenShownAlways.length > 0 && toSave.counselorFields?.requiredFields) {
@@ -318,20 +417,17 @@ const AdminSettings = () => {
         delete rf.admissionsOpen;
         toSave.courseFields = { ...rest, requiredFields: rf };
       }
-      // Keep schoolFields aligned with form: only name, type, logo, boards, address, city, state, active
-      if (toSave.schoolFields) {
-        const { academicYear, contactEmail, contactPhone, capacity, pockets, board, ...rest } = toSave.schoolFields;
-        const rf = rest.requiredFields || {};
-        delete rf.academicYear;
-        delete rf.contactEmail;
-        delete rf.contactPhone;
-        delete rf.capacity;
-        delete rf.pockets;
-        delete rf.board;
-        toSave.schoolFields = { ...rest, requiredFields: rf };
+      if (toSave.institutionFields) {
+        toSave.institutionFields = {
+          ...toSave.institutionFields,
+          customFields: filterOutColorCustomField(toSave.institutionFields.customFields),
+          schoolCustomFields: filterOutColorCustomField(toSave.institutionFields.schoolCustomFields),
+          collegeCustomFields: filterOutColorCustomField(toSave.institutionFields.collegeCustomFields),
+        };
       }
-      await adminAPI.updateSettings(toSave);
+      await adminAPI.updateSettings(payload);
       setFormFields(toSave);
+      window.dispatchEvent(new CustomEvent('settings-updated'));
       toast.success('Settings saved successfully');
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to save settings');
@@ -340,8 +436,83 @@ const AdminSettings = () => {
     }
   };
 
+  const handleSaveLeadAssignment = async () => {
+    setSavingLeadAssignment(true);
+    try {
+      await adminAPI.updateSettings({ leadAssignmentMode });
+      toast.success('Lead assignment mode updated');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to update lead assignment mode');
+    } finally {
+      setSavingLeadAssignment(false);
+    }
+  };
+
   const toggleSection = (key) => {
     setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const updateDropdownOptions = (formKey, fieldKey, nextOptions) => {
+    setFormFields((prev) => {
+      const base = prev[formKey] || {};
+      const existing = base.dropdownOptions || {};
+      return {
+        ...prev,
+        [formKey]: {
+          ...base,
+          dropdownOptions: {
+            ...existing,
+            [fieldKey]: nextOptions,
+          },
+        },
+      };
+    });
+  };
+
+  const prepareSectionForSave = (formKey, data) => {
+    if (formKey === 'counselorFields') {
+      const whenShownAlways = FORM_CONFIGS.counselorFields?.requiredWhenShownAlways || [];
+      if (whenShownAlways.length > 0 && data.requiredFields) {
+        const rf = { ...data.requiredFields };
+        whenShownAlways.forEach((fk) => { rf[fk] = true; });
+        return { ...data, requiredFields: rf };
+      }
+    }
+    if (formKey === 'courseFields') {
+      const { institution, stream, seats, admissionsOpen, ...rest } = data;
+      const rf = rest.requiredFields || {};
+      delete rf.institution;
+      delete rf.stream;
+      delete rf.seats;
+      delete rf.admissionsOpen;
+      return { ...rest, requiredFields: rf };
+    }
+    if (formKey === 'institutionFields') {
+      return {
+        ...data,
+        customFields: filterOutColorCustomField(data.customFields),
+        schoolCustomFields: filterOutColorCustomField(data.schoolCustomFields),
+        collegeCustomFields: filterOutColorCustomField(data.collegeCustomFields),
+      };
+    }
+    return data;
+  };
+
+  const handleSaveSection = async (formKey) => {
+    const data = formFields[formKey];
+    if (!data) return;
+    setSavingFormKey(formKey);
+    try {
+      const prepared = prepareSectionForSave(formKey, data);
+      await adminAPI.updateSettings({ [formKey]: prepared });
+      setFormFields((prev) => ({ ...prev, [formKey]: prepared }));
+      window.dispatchEvent(new CustomEvent('settings-updated'));
+      toast.success(`${FORM_CONFIGS[formKey]?.title || formKey} saved`);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to save');
+    } finally {
+      setSavingFormKey(null);
+    }
   };
 
   if (loading) {
@@ -373,8 +544,102 @@ const AdminSettings = () => {
           >
             Customize Form
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('help')}
+            className={`pb-3 px-1 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'help'
+                ? 'border-primary-600 text-primary-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            Help
+          </button>
         </nav>
       </div>
+
+      {activeTab === 'help' && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="p-6 space-y-6">
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900 mb-2">How Settings Work</h2>
+              <p className="text-gray-600">
+                The Settings page lets you customize which fields appear on each form and whether they are required. Your changes apply across the platform as soon as you save.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-medium text-gray-800 mb-2">Form sections</h3>
+              <p className="text-gray-600 mb-3">Each form has its own configuration section:</p>
+              <ul className="space-y-2 text-gray-600 list-disc list-inside">
+                <li><strong>Institution Form</strong> — Controls the Add New Institution and Edit Institution forms (Admin → Institutions). Used when creating or editing schools and colleges.</li>
+                <li><strong>College Course Form</strong> — Controls the Add/Edit Course form when adding college courses to an institution.</li>
+                <li><strong>Admission Enquiry Form (Public)</strong> — Controls the public admission enquiry form that visitors use to submit enquiries.</li>
+                <li><strong>Add New Lead Form (Admin)</strong> — Controls the admin Add New Lead form (Admin → Leads → Add New Lead).</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-medium text-gray-800 mb-2">Visibility (main checkbox)</h3>
+              <p className="text-gray-600 mb-2">
+                Each field has a main checkbox that controls whether the field is <strong>shown</strong> on the form:
+              </p>
+              <ul className="space-y-1 text-gray-600 list-disc list-inside">
+                <li><strong>Checked</strong> — The field appears on the form.</li>
+                <li><strong>Unchecked</strong> — The field is hidden and will not appear on the form.</li>
+              </ul>
+              <p className="text-gray-500 text-sm mt-2">Fields marked &quot;(always on)&quot; cannot be hidden and will always appear.</p>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-medium text-gray-800 mb-2">Required when shown</h3>
+              <p className="text-gray-600 mb-2">
+                When a field is visible, you can mark it as required:
+              </p>
+              <ul className="space-y-1 text-gray-600 list-disc list-inside">
+                <li><strong>Checked</strong> — Users must fill this field before submitting the form. A red asterisk (*) appears next to the field label.</li>
+                <li><strong>Unchecked</strong> — The field is optional and can be left blank.</li>
+              </ul>
+              <p className="text-gray-500 text-sm mt-2">This option only appears when the field is visible. Required when shown applies only when the field is shown.</p>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-medium text-gray-800 mb-2">Saving changes</h3>
+              <p className="text-gray-600 mb-2">
+                After changing any setting:
+              </p>
+              <ol className="space-y-1 text-gray-600 list-decimal list-inside">
+                <li>Click <strong>Save All Settings</strong> at the bottom of the page.</li>
+                <li>Wait for the success message.</li>
+                <li>Forms will automatically pick up the new settings when you open or refresh them.</li>
+              </ol>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-medium text-gray-800 mb-2">Where settings apply</h3>
+              <table className="min-w-full text-sm text-gray-600 border border-gray-200 rounded-lg overflow-hidden">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="text-left p-3 font-medium text-gray-800">Setting</th>
+                    <th className="text-left p-3 font-medium text-gray-800">Applies to</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-t border-gray-200"><td className="p-3">Institution Form</td><td className="p-3">Add New Institution, Edit Institution (schools &amp; colleges)</td></tr>
+                  <tr className="border-t border-gray-200"><td className="p-3">College Course Form</td><td className="p-3">Add/Edit Course (inside Edit Institution when type is College)</td></tr>
+                  <tr className="border-t border-gray-200"><td className="p-3">Admission Enquiry Form</td><td className="p-3">Public admission enquiry form (visitor-facing)</td></tr>
+                  <tr className="border-t border-gray-200"><td className="p-3">Add New Lead Form</td><td className="p-3">Admin Add New Lead form (Admin → Leads → Add New Lead)</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="bg-primary-50/50 rounded-lg p-4 border border-primary-100">
+              <p className="text-sm text-primary-800 font-medium">Need help?</p>
+              <p className="text-sm text-primary-700 mt-1">Settings are stored and shared across all users. Changes take effect immediately after saving. If a form does not reflect your changes, refresh the page or navigate away and back.</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {activeTab === 'customizeForm' && (
         <div className="space-y-6">
@@ -408,6 +673,48 @@ const AdminSettings = () => {
         )}
       </div>
 
+      {/* Lead Assignment Configuration (Admin Settings extension) */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="p-4 border-b border-gray-100">
+          <h2 className="text-lg font-semibold text-gray-900">Lead Assignment Configuration</h2>
+          <p className="text-sm text-gray-600 mt-1">
+            Choose how new leads are automatically assigned to counselors.
+          </p>
+        </div>
+        <div className="p-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Lead Assignment Mode
+              </label>
+              <select
+                value={leadAssignmentMode}
+                onChange={(e) => setLeadAssignmentMode(e.target.value)}
+                className="input-field w-full"
+              >
+                <option value="language">Language Based</option>
+                <option value="round_robin">Round Robin</option>
+                <option value="skill">Skill Based</option>
+                <option value="performance">Performance Based</option>
+              </select>
+              <p className="text-xs text-gray-500 mt-2">
+                Note: Automatic reassignment after inactivity always uses Language Based assignment.
+              </p>
+            </div>
+            <div className="flex md:justify-end">
+              <button
+                type="button"
+                onClick={handleSaveLeadAssignment}
+                disabled={savingLeadAssignment}
+                className="btn-primary w-full md:w-auto"
+              >
+                {savingLeadAssignment ? 'Saving...' : 'Save'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {Object.entries(FORM_CONFIGS).map(([formKey, config]) => (
         <div key={formKey} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           <button
@@ -421,48 +728,516 @@ const AdminSettings = () => {
           {expanded[formKey] && (
             <div className="px-4 pb-4 pt-0 border-t border-gray-100">
               <p className="text-sm text-gray-600 mb-4">{config.desc}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {Object.entries(config.labels).map(([fieldKey, label]) => {
-                  const alwaysRequired = config.requiredAlways?.includes(fieldKey);
-                  const requiredWhenShownAlways = config.requiredWhenShownAlways?.includes(fieldKey);
-                  const required = alwaysRequired || requiredWhenShownAlways || isFieldRequired(formKey, fieldKey, config);
-                  return (
-                    <div
-                      key={fieldKey}
-                      className="flex flex-col gap-2 p-3 rounded-lg border border-gray-200 hover:bg-gray-50"
-                    >
-                      <label className="flex items-center gap-3 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={formFields[formKey]?.[fieldKey] !== false}
-                          onChange={() => handleToggle(formKey, fieldKey)}
-                          disabled={alwaysRequired}
-                          className="rounded"
-                        />
-                        <span className="text-sm font-medium text-gray-800">{label}</span>
-                        {alwaysRequired && (
-                          <span className="text-xs text-gray-500">(always on)</span>
-                        )}
-                      </label>
-                      {!alwaysRequired && formFields[formKey]?.[fieldKey] !== false && (
-                        <label className={`flex items-center gap-2 ml-6 ${requiredWhenShownAlways ? 'cursor-default' : 'cursor-pointer'}`}>
+              {formKey === 'institutionFields' && config.partition ? (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {['school', 'college'].map((partitionKey) => (
+                    <div key={partitionKey} className="rounded-xl border border-gray-200 bg-gray-50/50 overflow-hidden">
+                      <div className="px-4 py-2.5 border-b border-gray-200 bg-white">
+                        <h3 className="text-sm font-semibold text-gray-900 capitalize">{partitionKey} fields</h3>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {partitionKey === 'school' ? 'Fields shown when adding/editing schools.' : 'Fields shown when adding/editing colleges.'}
+                        </p>
+                      </div>
+                      <div className="p-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          {(config.partition[partitionKey] || []).map((fieldKey) => {
+                            const label = config.labels[fieldKey];
+                            if (!label) return null;
+                            const alwaysRequired = config.requiredAlways?.includes(fieldKey);
+                            const requiredWhenShownAlways = config.requiredWhenShownAlways?.includes(fieldKey);
+                            const required = alwaysRequired || requiredWhenShownAlways || isFieldRequired(formKey, fieldKey, config);
+                            return (
+                              <div
+                                key={fieldKey}
+                                className="flex flex-col gap-2 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 bg-white"
+                              >
+                                <label className="flex items-center gap-3 cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={formFields[formKey]?.[fieldKey] !== false}
+                                    onChange={() => handleToggle(formKey, fieldKey)}
+                                    disabled={alwaysRequired}
+                                    className="rounded"
+                                  />
+                                  <span className="text-sm font-medium text-gray-800">{label}</span>
+                                  {alwaysRequired && (
+                                    <span className="text-xs text-gray-500">(always on)</span>
+                                  )}
+                                </label>
+                                {!alwaysRequired && formFields[formKey]?.[fieldKey] !== false && (
+                                  <label className={`flex items-center gap-2 ml-6 ${requiredWhenShownAlways ? 'cursor-default' : 'cursor-pointer'}`}>
+                                    <input
+                                      type="checkbox"
+                                      checked={required}
+                                      onChange={(e) => !requiredWhenShownAlways && handleRequiredToggle(formKey, fieldKey, e.target.checked)}
+                                      disabled={requiredWhenShownAlways}
+                                      className="rounded"
+                                    />
+                                    <span className="text-xs text-gray-600">
+                                      Required when shown
+                                      {requiredWhenShownAlways && <span className="text-gray-500 ml-1">(always)</span>}
+                                    </span>
+                                  </label>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <p className="text-sm font-medium text-gray-700 mb-2">Custom fields</p>
+                          <div className="flex flex-wrap gap-2 mb-3">
+                            {(getCustomFieldsArray(formKey, partitionKey) || []).map(({ key: fKey, label: fLabel, required: fRequired, type: fieldType, options: fieldOptions }) => (
+                              <span
+                                key={fKey}
+                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary-50 text-primary-800 text-sm"
+                              >
+                                {fLabel}
+                                <span className="text-xs text-gray-500">({({
+                                  dropdown: 'select', checkbox: 'multi-select', url: 'link',
+                                  text: 'text', textarea: 'textarea', email: 'email',
+                                  number: 'number', date: 'date', time: 'time'
+                                })[fieldType] || fieldType || 'text'})</span>
+                                <label className="flex items-center gap-1 cursor-pointer" title="Required when shown">
+                                  <input
+                                    type="checkbox"
+                                    checked={fRequired === true}
+                                    onChange={() => toggleCustomFieldRequired(formKey, fKey, partitionKey)}
+                                    className="rounded text-xs"
+                                  />
+                                  <span className="text-xs text-gray-600">Req</span>
+                                </label>
+                                <button
+                                  type="button"
+                                  onClick={() => removeCustomField(formKey, fKey, partitionKey)}
+                                  className="text-primary-600 hover:text-primary-800 text-lg leading-none"
+                                  aria-label={`Remove ${fLabel}`}
+                                >
+                                  ×
+                                </button>
+                              </span>
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openAddFieldModal(formKey, partitionKey)}
+                            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary-600 bg-primary-50 hover:bg-primary-100 rounded-lg transition-colors"
+                          >
+                            <span className="text-lg leading-none">+</span>
+                            Add field
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : formKey === 'createLeadFormFields' ? (
+                // Group Add New Lead form settings into logical sections to mirror the lead form UI.
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Parent Details</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {['parentName', 'parentMobile', 'parentEmail', 'parentCity', 'preferredLanguage'].map((fieldKey) => {
+                        const label = config.labels[fieldKey];
+                        if (!label) return null;
+                        const alwaysRequired = config.requiredAlways?.includes(fieldKey);
+                        const requiredWhenShownAlways = config.requiredWhenShownAlways?.includes(fieldKey);
+                        const required = alwaysRequired || requiredWhenShownAlways || isFieldRequired(formKey, fieldKey, config);
+                        const isDropdownConfigurable = ['preferredLanguage'].includes(fieldKey);
+                        const currentOptions =
+                          formFields[formKey]?.dropdownOptions?.[fieldKey] ||
+                          (fieldKey === 'preferredLanguage'
+                            ? ['English', 'Hindi', 'Kannada', 'Telugu', 'Marathi', 'Tamil', 'Other']
+                            : []);
+                        const inputKey = `${formKey}:${fieldKey}`;
+                        return (
+                          <div
+                            key={fieldKey}
+                            className="flex flex-col gap-2 p-3 rounded-lg border border-gray-200 hover:bg-gray-50"
+                          >
+                            <label className="flex items-center gap-3 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={formFields[formKey]?.[fieldKey] !== false}
+                                onChange={() => handleToggle(formKey, fieldKey)}
+                                disabled={alwaysRequired}
+                                className="rounded"
+                              />
+                              <span className="text-sm font-medium text-gray-800">{label}</span>
+                              {alwaysRequired && (
+                                <span className="text-xs text-gray-500">(always on)</span>
+                              )}
+                            </label>
+                            {!alwaysRequired && formFields[formKey]?.[fieldKey] !== false && (
+                              <label className={`flex items-center gap-2 ml-6 ${requiredWhenShownAlways ? 'cursor-default' : 'cursor-pointer'}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={required}
+                                  onChange={(e) => !requiredWhenShownAlways && handleRequiredToggle(formKey, fieldKey, e.target.checked)}
+                                  disabled={requiredWhenShownAlways}
+                                  className="rounded"
+                                />
+                                <span className="text-xs text-gray-600">
+                                  Required when shown
+                                  {requiredWhenShownAlways && <span className="text-gray-500 ml-1">(always)</span>}
+                                </span>
+                              </label>
+                            )}
+                            {isDropdownConfigurable && formFields[formKey]?.[fieldKey] !== false && (
+                              <div className="ml-6 mt-1 space-y-1">
+                                <p className="text-xs text-gray-500">Options:</p>
+                                <div className="flex flex-wrap gap-1 mb-1">
+                                  {currentOptions.map((opt) => (
+                                    <span
+                                      key={opt}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-50 text-primary-800 text-xs"
+                                    >
+                                      {opt}
+                                      <button
+                                        type="button"
+                                        className="text-primary-600 hover:text-primary-800"
+                                        onClick={() =>
+                                          updateDropdownOptions(
+                                            formKey,
+                                            fieldKey,
+                                            currentOptions.filter((o) => o !== opt),
+                                          )
+                                        }
+                                      >
+                                        ×
+                                      </button>
+                                    </span>
+                                  ))}
+                                </div>
+                                <div className="flex gap-2">
+                                  <input
+                                    type="text"
+                                    value={dropdownOptionInputs[inputKey] || ''}
+                                    onChange={(e) =>
+                                      setDropdownOptionInputs((prev) => ({
+                                        ...prev,
+                                        [inputKey]: e.target.value,
+                                      }))
+                                    }
+                                    className="flex-1 border border-gray-300 rounded-md px-2 py-1 text-xs"
+                                    placeholder="Add option"
+                                  />
+                                  <button
+                                    type="button"
+                                    className="px-2 py-1 text-xs rounded-md bg-primary-600 text-white"
+                                    onClick={() => {
+                                      const raw = (dropdownOptionInputs[inputKey] || '').trim();
+                                      if (!raw || currentOptions.includes(raw)) return;
+                                      updateDropdownOptions(formKey, fieldKey, [...currentOptions, raw]);
+                                      setDropdownOptionInputs((prev) => ({ ...prev, [inputKey]: '' }));
+                                    }}
+                                  >
+                                    Add
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Student Details</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {['studentName', 'dateOfBirth', 'gender', 'previousSchooling'].map((fieldKey) => {
+                        const label = config.labels[fieldKey];
+                        if (!label) return null;
+                        const alwaysRequired = config.requiredAlways?.includes(fieldKey);
+                        const requiredWhenShownAlways = config.requiredWhenShownAlways?.includes(fieldKey);
+                        const required = alwaysRequired || requiredWhenShownAlways || isFieldRequired(formKey, fieldKey, config);
+                        return (
+                          <div
+                            key={fieldKey}
+                            className="flex flex-col gap-2 p-3 rounded-lg border border-gray-200 hover:bg-gray-50"
+                          >
+                            <label className="flex items-center gap-3 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={formFields[formKey]?.[fieldKey] !== false}
+                                onChange={() => handleToggle(formKey, fieldKey)}
+                                disabled={alwaysRequired}
+                                className="rounded"
+                              />
+                              <span className="text-sm font-medium text-gray-800">{label}</span>
+                              {alwaysRequired && (
+                                <span className="text-xs text-gray-500">(always on)</span>
+                              )}
+                            </label>
+                            {!alwaysRequired && formFields[formKey]?.[fieldKey] !== false && (
+                              <label className={`flex items-center gap-2 ml-6 ${requiredWhenShownAlways ? 'cursor-default' : 'cursor-pointer'}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={required}
+                                  onChange={(e) => !requiredWhenShownAlways && handleRequiredToggle(formKey, fieldKey, e.target.checked)}
+                                  disabled={requiredWhenShownAlways}
+                                  className="rounded"
+                                />
+                                <span className="text-xs text-gray-600">
+                                  Required when shown
+                                  {requiredWhenShownAlways && <span className="text-gray-500 ml-1">(always)</span>}
+                                </span>
+                              </label>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Academic Details</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {['academicSection', 'currentClass', 'boardUniversity', 'marksPercentage'].map((fieldKey) => {
+                        const label = config.labels[fieldKey];
+                        if (!label) return null;
+                        const alwaysRequired = config.requiredAlways?.includes(fieldKey);
+                        const requiredWhenShownAlways = config.requiredWhenShownAlways?.includes(fieldKey);
+                        const required = alwaysRequired || requiredWhenShownAlways || isFieldRequired(formKey, fieldKey, config);
+                        return (
+                          <div
+                            key={fieldKey}
+                            className="flex flex-col gap-2 p-3 rounded-lg border border-gray-200 hover:bg-gray-50"
+                          >
+                            <label className="flex items-center gap-3 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={formFields[formKey]?.[fieldKey] !== false}
+                                onChange={() => handleToggle(formKey, fieldKey)}
+                                disabled={alwaysRequired}
+                                className="rounded"
+                              />
+                              <span className="text-sm font-medium text-gray-800">{label}</span>
+                              {alwaysRequired && (
+                                <span className="text-xs text-gray-500">(always on)</span>
+                              )}
+                            </label>
+                            {!alwaysRequired && formFields[formKey]?.[fieldKey] !== false && (
+                              <label className={`flex items-center gap-2 ml-6 ${requiredWhenShownAlways ? 'cursor-default' : 'cursor-pointer'}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={required}
+                                  onChange={(e) => !requiredWhenShownAlways && handleRequiredToggle(formKey, fieldKey, e.target.checked)}
+                                  disabled={requiredWhenShownAlways}
+                                  className="rounded"
+                                />
+                                <span className="text-xs text-gray-600">
+                                  Required when shown
+                                  {requiredWhenShownAlways && <span className="text-gray-500 ml-1">(always)</span>}
+                                </span>
+                              </label>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Admission Preferences</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {['course', 'academicYear'].map((fieldKey) => {
+                        const label = config.labels[fieldKey];
+                        if (!label) return null;
+                        const alwaysRequired = config.requiredAlways?.includes(fieldKey);
+                        const requiredWhenShownAlways = config.requiredWhenShownAlways?.includes(fieldKey);
+                        const required = alwaysRequired || requiredWhenShownAlways || isFieldRequired(formKey, fieldKey, config);
+                        return (
+                          <div
+                            key={fieldKey}
+                            className="flex flex-col gap-2 p-3 rounded-lg border border-gray-200 hover:bg-gray-50"
+                          >
+                            <label className="flex items-center gap-3 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={formFields[formKey]?.[fieldKey] !== false}
+                                onChange={() => handleToggle(formKey, fieldKey)}
+                                disabled={alwaysRequired}
+                                className="rounded"
+                              />
+                              <span className="text-sm font-medium text-gray-800">{label}</span>
+                              {alwaysRequired && (
+                                <span className="text-xs text-gray-500">(always on)</span>
+                              )}
+                            </label>
+                            {!alwaysRequired && formFields[formKey]?.[fieldKey] !== false && (
+                              <label className={`flex items-center gap-2 ml-6 ${requiredWhenShownAlways ? 'cursor-default' : 'cursor-pointer'}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={required}
+                                  onChange={(e) => !requiredWhenShownAlways && handleRequiredToggle(formKey, fieldKey, e.target.checked)}
+                                  disabled={requiredWhenShownAlways}
+                                  className="rounded"
+                                />
+                                <span className="text-xs text-gray-600">
+                                  Required when shown
+                                  {requiredWhenShownAlways && <span className="text-gray-500 ml-1">(always)</span>}
+                                </span>
+                              </label>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Counseling & Notes</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {['preferredCounselingMode', 'notes'].map((fieldKey) => {
+                        const label = config.labels[fieldKey];
+                        if (!label) return null;
+                        const alwaysRequired = config.requiredAlways?.includes(fieldKey);
+                        const requiredWhenShownAlways = config.requiredWhenShownAlways?.includes(fieldKey);
+                        const required = alwaysRequired || requiredWhenShownAlways || isFieldRequired(formKey, fieldKey, config);
+                        const isDropdownConfigurable = ['preferredCounselingMode'].includes(fieldKey);
+                        const currentOptions =
+                          formFields[formKey]?.dropdownOptions?.[fieldKey] ||
+                          (fieldKey === 'preferredCounselingMode' ? ['Online', 'Offline'] : []);
+                        const inputKey = `${formKey}:${fieldKey}`;
+                        return (
+                          <div
+                            key={fieldKey}
+                            className="flex flex-col gap-2 p-3 rounded-lg border border-gray-200 hover:bg-gray-50"
+                          >
+                            <label className="flex items-center gap-3 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={formFields[formKey]?.[fieldKey] !== false}
+                                onChange={() => handleToggle(formKey, fieldKey)}
+                                disabled={alwaysRequired}
+                                className="rounded"
+                              />
+                              <span className="text-sm font-medium text-gray-800">{label}</span>
+                              {alwaysRequired && (
+                                <span className="text-xs text-gray-500">(always on)</span>
+                              )}
+                            </label>
+                            {!alwaysRequired && formFields[formKey]?.[fieldKey] !== false && (
+                              <label className={`flex items-center gap-2 ml-6 ${requiredWhenShownAlways ? 'cursor-default' : 'cursor-pointer'}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={required}
+                                  onChange={(e) => !requiredWhenShownAlways && handleRequiredToggle(formKey, fieldKey, e.target.checked)}
+                                  disabled={requiredWhenShownAlways}
+                                  className="rounded"
+                                />
+                                <span className="text-xs text-gray-600">
+                                  Required when shown
+                                  {requiredWhenShownAlways && <span className="text-gray-500 ml-1">(always)</span>}
+                                </span>
+                              </label>
+                            )}
+                            {isDropdownConfigurable && formFields[formKey]?.[fieldKey] !== false && (
+                              <div className="ml-6 mt-1 space-y-1">
+                                <p className="text-xs text-gray-500">Options:</p>
+                                <div className="flex flex-wrap gap-1 mb-1">
+                                  {currentOptions.map((opt) => (
+                                    <span
+                                      key={opt}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-50 text-primary-800 text-xs"
+                                    >
+                                      {opt}
+                                      <button
+                                        type="button"
+                                        className="text-primary-600 hover:text-primary-800"
+                                        onClick={() =>
+                                          updateDropdownOptions(
+                                            formKey,
+                                            fieldKey,
+                                            currentOptions.filter((o) => o !== opt),
+                                          )
+                                        }
+                                      >
+                                        ×
+                                      </button>
+                                    </span>
+                                  ))}
+                                </div>
+                                <div className="flex gap-2">
+                                  <input
+                                    type="text"
+                                    value={dropdownOptionInputs[inputKey] || ''}
+                                    onChange={(e) =>
+                                      setDropdownOptionInputs((prev) => ({
+                                        ...prev,
+                                        [inputKey]: e.target.value,
+                                      }))
+                                    }
+                                    className="flex-1 border border-gray-300 rounded-md px-2 py-1 text-xs"
+                                    placeholder="Add option"
+                                  />
+                                  <button
+                                    type="button"
+                                    className="px-2 py-1 text-xs rounded-md bg-primary-600 text-white"
+                                    onClick={() => {
+                                      const raw = (dropdownOptionInputs[inputKey] || '').trim();
+                                      if (!raw || currentOptions.includes(raw)) return;
+                                      updateDropdownOptions(formKey, fieldKey, [...currentOptions, raw]);
+                                      setDropdownOptionInputs((prev) => ({ ...prev, [inputKey]: '' }));
+                                    }}
+                                  >
+                                    Add
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {Object.entries(config.labels).map(([fieldKey, label]) => {
+                    const alwaysRequired = config.requiredAlways?.includes(fieldKey);
+                    const requiredWhenShownAlways = config.requiredWhenShownAlways?.includes(fieldKey);
+                    const required = alwaysRequired || requiredWhenShownAlways || isFieldRequired(formKey, fieldKey, config);
+                    return (
+                      <div
+                        key={fieldKey}
+                        className="flex flex-col gap-2 p-3 rounded-lg border border-gray-200 hover:bg-gray-50"
+                      >
+                        <label className="flex items-center gap-3 cursor-pointer">
                           <input
                             type="checkbox"
-                            checked={required}
-                            onChange={(e) => !requiredWhenShownAlways && handleRequiredToggle(formKey, fieldKey, e.target.checked)}
-                            disabled={requiredWhenShownAlways}
+                            checked={formFields[formKey]?.[fieldKey] !== false}
+                            onChange={() => handleToggle(formKey, fieldKey)}
+                            disabled={alwaysRequired}
                             className="rounded"
                           />
-                          <span className="text-xs text-gray-600">
-                            Required when shown
-                            {requiredWhenShownAlways && <span className="text-gray-500 ml-1">(always)</span>}
-                          </span>
+                          <span className="text-sm font-medium text-gray-800">{label}</span>
+                          {alwaysRequired && (
+                            <span className="text-xs text-gray-500">(always on)</span>
+                          )}
                         </label>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                        {!alwaysRequired && formFields[formKey]?.[fieldKey] !== false && (
+                          <label className={`flex items-center gap-2 ml-6 ${requiredWhenShownAlways ? 'cursor-default' : 'cursor-pointer'}`}>
+                            <input
+                              type="checkbox"
+                              checked={required}
+                              onChange={(e) => !requiredWhenShownAlways && handleRequiredToggle(formKey, fieldKey, e.target.checked)}
+                              disabled={requiredWhenShownAlways}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-gray-600">
+                              Required when shown
+                              {requiredWhenShownAlways && <span className="text-gray-500 ml-1">(always)</span>}
+                            </span>
+                          </label>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {!(formKey === 'institutionFields' && config.partition) && (
               <div className="mt-4 pt-4 border-t border-gray-200">
                 <p className="text-sm font-medium text-gray-700 mb-2">Custom fields</p>
                 <div className="flex flex-wrap gap-2 mb-3">
@@ -506,6 +1281,17 @@ const AdminSettings = () => {
                   Add field
                 </button>
               </div>
+              )}
+              <div className="mt-4 pt-4 border-t border-gray-200 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => handleSaveSection(formKey)}
+                  disabled={savingFormKey === formKey}
+                  className="btn-primary text-sm py-2 px-4"
+                >
+                  {savingFormKey === formKey ? 'Saving...' : 'Save'}
+                </button>
+              </div>
               {formKey === 'courseFields' && (
                 <div className="mt-4 pt-4 border-t border-gray-200 bg-blue-50/50 rounded-lg p-3">
                   <p className="text-xs font-medium text-blue-800 mb-1">🔗 Trinity Form Integration</p>
@@ -542,7 +1328,12 @@ const AdminSettings = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
             <div className="flex items-center justify-between p-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">Add field</h2>
+              <h2 className="text-lg font-semibold text-gray-900">
+                Add field
+                {addFieldFormKey === 'institutionFields' && addFieldPartition && (
+                  <span className="text-gray-500 font-normal ml-1">({addFieldPartition})</span>
+                )}
+              </h2>
               <button
                 type="button"
                 onClick={closeAddFieldModal}

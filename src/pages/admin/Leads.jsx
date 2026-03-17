@@ -1,9 +1,43 @@
 import { useState, useEffect, useRef } from 'react';
-import { leadAPI, counselorAPI } from '../../services/api';
+import { useNavigate } from 'react-router-dom';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { Bot, UserCircle } from 'lucide-react';
+import { leadAPI, counselorAPI, adminAPI } from '../../services/api';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 
+const SOURCE_OPTIONS = [
+  { value: '', label: 'All Sources' },
+  { value: 'instagram_ads', label: 'Instagram' },
+  { value: 'facebook_ads', label: 'Facebook' },
+  { value: 'website', label: 'Website' },
+  { value: 'whatsapp_direct', label: 'WhatsApp' },
+  { value: 'referral', label: 'Referral' },
+  // Leads created using forms / admin create-lead should appear as "Manual Entry"
+  { value: 'manual_entry', label: 'Manual Entry' },
+  { value: 'unknown', label: 'Not set' },
+];
+const SOURCE_CHART_ENTRIES = SOURCE_OPTIONS.filter((o) => o.value);
+const SOURCE_CHART_COLORS = ['#E1306C', '#1877F2', '#22C55E', '#25D366', '#F59E0B', '#8B5CF6', '#6B7280'];
+
+const CLASSIFICATION_LABELS = { NEW: 'New', COUNSELING_IN_PROGRESS: 'Counseling In Progress', PRIORITY: 'Priority', ADMISSION_CONFIRMED: 'Admission Confirmed' };
+
+// Check if assigned counselor speaks the lead's preferred language
+const hasLanguageMismatch = (lead, counselor) => {
+  if (!lead?.preferredLanguage || !counselor?.languages?.length) return false;
+  const preferredLangs = (lead.preferredLanguage || '')
+    .toString()
+    .split(',')
+    .map((l) => l.trim().toLowerCase())
+    .filter(Boolean);
+  if (preferredLangs.length === 0) return false;
+  const counselorLangs = counselor.languages.map((l) => (l || '').toString().trim().toLowerCase()).filter(Boolean);
+  const hasMatch = preferredLangs.some((pl) => counselorLangs.some((cl) => cl === pl));
+  return !hasMatch;
+};
+
 const AdminLeads = () => {
+  const navigate = useNavigate();
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
@@ -12,8 +46,10 @@ const AdminLeads = () => {
     status: '',
     assigned: '',
     autoAssigned: '',
+    source: '',
     search: '',
   });
+  const [leadsBySource, setLeadsBySource] = useState(null);
   const [searchInput, setSearchInput] = useState(''); // Separate state for search input
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0 });
   const searchTimeoutRef = useRef(null);
@@ -62,6 +98,14 @@ const AdminLeads = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, pagination.page, pagination.limit]);
 
+  useEffect(() => {
+    adminAPI.getLeadsBySource()
+      .then((res) => {
+        if (res.data?.success && res.data?.data) setLeadsBySource(res.data.data);
+      })
+      .catch(() => {});
+  }, []);
+
   const fetchLeads = async () => {
     setLoading(true);
     try {
@@ -101,8 +145,14 @@ const AdminLeads = () => {
       ENROLLED: 'bg-green-100 text-green-800',
       REJECTED: 'bg-red-100 text-red-800',
       ON_HOLD: 'bg-gray-100 text-gray-800',
+      CALL_NOT_CONNECTED: 'bg-amber-100 text-amber-800',
     };
     return colors[status] || 'bg-gray-100 text-gray-800';
+  };
+
+  const isAutoReassignedByInactivity = (lead) => {
+    const r = (lead?.assignmentReason || '').toString().toLowerCase();
+    return r.includes('auto-reassigned') && r.includes('inactivity');
   };
 
   const handleAssignClick = async (lead) => {
@@ -146,6 +196,17 @@ const AdminLeads = () => {
       setAvailableCounselors([]);
     } finally {
       setLoadingCounselors(false);
+    }
+  };
+
+  const handleAutoAssign = async (lead) => {
+    try {
+      const res = await leadAPI.autoAssign(lead.id || lead._id);
+      const counselorName = res.data?.data?.lead?.assignedCounselor?.fullName;
+      toast.success(counselorName ? `Assigned to ${counselorName}` : 'Auto assignment attempted');
+      fetchLeads();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Auto assignment failed');
     }
   };
 
@@ -213,6 +274,18 @@ const AdminLeads = () => {
           <p className="text-gray-600 mt-1">View and manage all admission leads</p>
         </div>
         <div className="flex flex-col items-end gap-2">
+          <div className="relative group w-full sm:w-auto flex justify-end">
+            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2.5 py-1.5 bg-gray-800 text-white text-xs rounded shadow-lg whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-10">
+              Create a new lead manually
+            </span>
+            <button
+              type="button"
+              className="btn-primary text-sm w-full sm:w-auto"
+              onClick={() => navigate('/admin/leads/create')}
+            >
+              Add New Lead
+            </button>
+          </div>
           <div className="relative group w-full sm:w-auto flex justify-end">
             <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2.5 py-1.5 bg-gray-800 text-white text-xs rounded shadow-lg whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-10">
               Export all leads to Excel
@@ -495,9 +568,10 @@ const AdminLeads = () => {
             className="input-field"
           >
             <option value="">All Classifications</option>
-            <option value="RAW">NEW</option>
-            <option value="VERIFIED">VERIFIED</option>
-            <option value="PRIORITY">PRIORITY</option>
+            <option value="NEW">New</option>
+            <option value="COUNSELING_IN_PROGRESS">Counseling In Progress</option>
+            <option value="PRIORITY">Priority</option>
+            <option value="ADMISSION_CONFIRMED">Admission Confirmed</option>
           </select>
           <select
             value={filters.priority}
@@ -522,6 +596,7 @@ const AdminLeads = () => {
             <option value="ENROLLED">ENROLLED</option>
             <option value="REJECTED">REJECTED</option>
             <option value="ON_HOLD">ON_HOLD</option>
+            <option value="CALL_NOT_CONNECTED">CALL_NOT_CONNECTED</option>
           </select>
           <select
             value={filters.assigned}
@@ -541,8 +616,49 @@ const AdminLeads = () => {
             <option value="true">Auto Assigned</option>
             <option value="false">Manual Assigned</option>
           </select>
+          <select
+            value={filters.source}
+            onChange={(e) => handleFilterChange('source', e.target.value)}
+            className="input-field"
+          >
+            {SOURCE_OPTIONS.map((opt) => (
+              <option key={opt.value || 'all'} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
         </div>
       </div>
+
+      {/* Leads Distribution by Source - Pie Chart */}
+      {leadsBySource && (
+        <div className="card">
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">Leads Distribution by Source</h2>
+          <div className="w-full max-w-md h-80 mx-auto">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={SOURCE_CHART_ENTRIES.map((opt) => ({
+                    name: opt.label,
+                    value: leadsBySource[opt.value] ?? 0,
+                  })).filter((d) => d.value > 0)}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={100}
+                  paddingAngle={2}
+                  dataKey="value"
+                  label={({ name, value }) => `${name}: ${value}`}
+                >
+                  {SOURCE_CHART_ENTRIES.map((opt) => ({ name: opt.label, value: leadsBySource[opt.value] ?? 0 })).filter((d) => d.value > 0).map((_, i) => (
+                    <Cell key={i} fill={SOURCE_CHART_COLORS[i % SOURCE_CHART_COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip formatter={(value) => [value, 'Leads']} />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
 
       {/* Leads Table */}
       <div className="card">
@@ -614,11 +730,16 @@ const AdminLeads = () => {
                             <div className="text-sm font-medium">
                               {lead.assignedCounselor.fullName}
                             </div>
-                            <div className="text-xs text-gray-500">
+                            <div className="text-xs text-gray-500 flex items-center gap-1">
                               {lead.autoAssigned ? (
-                                <span className="text-green-600">🤖 Auto</span>
+                                <span className="text-green-600 inline-flex items-center gap-1"><Bot className="w-3.5 h-3.5" /> Auto</span>
                               ) : (
-                                <span className="text-blue-600">👤 Manual</span>
+                                <span className="text-blue-600 inline-flex items-center gap-1"><UserCircle className="w-3.5 h-3.5" /> Manual</span>
+                              )}
+                              {isAutoReassignedByInactivity(lead) && (
+                                <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">
+                                  Auto reassigned (inactivity)
+                                </span>
                               )}
                             </div>
                             <button
@@ -632,10 +753,10 @@ const AdminLeads = () => {
                           <div>
                             <span className="text-red-500 text-sm block mb-1">Unassigned</span>
                             <button
-                              onClick={() => handleAssignClick(lead)}
+                              onClick={() => handleAutoAssign(lead)}
                               className="text-xs btn-primary py-1 px-2 font-medium"
                             >
-                              Manual Assign
+                              Assign
                             </button>
                           </div>
                         )}
@@ -655,6 +776,17 @@ const AdminLeads = () => {
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/admin/leads/${lead.id}/edit`)}
+                            className="p-2 text-gray-600 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                            title="Edit lead"
+                            aria-label="Edit lead"
+                          >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                             </svg>
                           </button>
                           <button
@@ -978,7 +1110,7 @@ const AdminLeads = () => {
                     </div>
                     <div>
                       <span className="text-sm text-gray-500 block">Classification</span>
-                      <span className="font-medium">{viewLead.classification || '—'}</span>
+                      <span className="font-medium">{viewLead.classification ? (CLASSIFICATION_LABELS[viewLead.classification] ?? viewLead.classification) : '—'}</span>
                     </div>
                     <div>
                       <span className="text-sm text-gray-500 block">Priority</span>
@@ -1018,10 +1150,48 @@ const AdminLeads = () => {
                   {viewLead.assignedCounselor && (
                     <div className="border-t pt-4">
                       <h3 className="font-semibold text-gray-900 mb-2">Assignment</h3>
+                      {hasLanguageMismatch(viewLead, viewLead.assignedCounselor) && (
+                        <div className="mb-3 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">
+                          <div className="flex items-start gap-2">
+                            <span className="text-lg flex-shrink-0" aria-hidden>⚠️</span>
+                            <div>
+                              <p>The assigned counselor does not speak the lead&apos;s preferred language ({viewLead.preferredLanguage || '—'}). Consider reassigning to a counselor who does.</p>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setShowViewModal(false);
+                                  setViewLead(null);
+                                  handleAssignClick(viewLead);
+                                }}
+                                className="mt-2 text-amber-800 font-medium hover:underline underline-offset-2"
+                              >
+                                Reassign Counselor →
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                       <div className="text-sm">
                         <span className="text-gray-500">Counselor:</span> {viewLead.assignedCounselor.fullName}
                         {viewLead.assignedCounselor.mobile && <span className="ml-2 text-gray-600">({viewLead.assignedCounselor.mobile})</span>}
-                        <span className="ml-2 text-xs">{viewLead.autoAssigned ? '🤖 Auto' : '👤 Manual'}</span>
+                        <span className="ml-2 text-xs inline-flex items-center gap-1">
+                        {viewLead.autoAssigned ? (<><Bot className="w-3.5 h-3.5 text-green-600" /> Auto</>) : (<><UserCircle className="w-3.5 h-3.5 text-blue-600" /> Manual</>)}
+                      </span>
+                      </div>
+                    </div>
+                  )}
+                  {viewLead.customData && typeof viewLead.customData === 'object' && Object.keys(viewLead.customData).length > 0 && (
+                    <div className="border-t pt-4">
+                      <h3 className="font-semibold text-gray-900 mb-2">Additional Fields</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        {Object.entries(viewLead.customData).map(([key, val]) => {
+                          const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase()).replace(/[-_]/g, ' ');
+                          const display = val == null ? '—' : Array.isArray(val) ? val.join(', ') : String(val);
+                          if (display === '—' || display === '') return null;
+                          return (
+                            <div key={key}><span className="text-gray-500">{label}:</span> {display}</div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}

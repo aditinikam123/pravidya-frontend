@@ -16,7 +16,7 @@ React frontend for the intelligent admissions management platform.
 
 - Node.js (v16 or higher)
 - npm or yarn
-- Backend server running on port 5000
+-- Backend server running on port 8000
 
 ## 🛠️ Installation
 
@@ -37,7 +37,7 @@ React frontend for the intelligent admissions management platform.
 
 4. **Configure environment variables in `.env`**
    ```env
-   VITE_API_URL=http://localhost:5000/api
+   VITE_API_URL=http://localhost:8000/api
    ```
 
 5. **Start development server**
@@ -187,7 +187,7 @@ The development server supports hot module replacement (HMR) for instant updates
 
 ## 🔗 Backend Integration
 
-Make sure the backend server is running on `http://localhost:5000` before starting the frontend.
+Make sure the backend server is running on `http://localhost:8000` before starting the frontend.
 
 ## 📄 License
 

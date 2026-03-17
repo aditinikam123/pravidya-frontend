@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { Link } from 'react-router-dom';
@@ -7,19 +7,32 @@ const CounselorLogin = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const [pendingRedirect, setPendingRedirect] = useState(null);
+  const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (pendingRedirect && isAuthenticated) {
+      navigate(pendingRedirect, { replace: true });
+      setPendingRedirect(null);
+    }
+  }, [pendingRedirect, isAuthenticated, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setPendingRedirect(null);
 
     const result = await login(username, password);
-    
-    if (result.success && result.user?.role === 'COUNSELOR') {
-      navigate('/counselor/dashboard');
+
+    if (result.success) {
+      if (result.user?.role === 'MANAGEMENT') {
+        setPendingRedirect('/management/overview');
+      } else if (result.user?.role === 'COUNSELOR') {
+        setPendingRedirect('/counselor/dashboard');
+      }
     }
-    
+
     setLoading(false);
   };
 

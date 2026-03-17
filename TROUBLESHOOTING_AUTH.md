@@ -37,8 +37,8 @@ If you're seeing "Access Denied" when trying to access the admin dashboard:
 - **Solution**: Login again to get a fresh token
 
 ### 4. Backend Not Running
-- **Check**: Make sure backend is running on port 5000
-- **Test**: Visit `http://localhost:5000/api/health`
+- **Check**: Make sure backend is running on port 8000
+- **Test**: Visit `http://localhost:8000/api/health`
 
 ## Debug Steps
 

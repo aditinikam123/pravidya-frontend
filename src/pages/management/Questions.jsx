@@ -94,7 +94,7 @@ const Questions = () => {
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Question-Response System</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Question-Response System</h1>
         {(user?.role === 'ADMIN' || user?.role === 'MANAGEMENT') && (
           <button onClick={handleAddNew} className="btn-primary">
             + Create Question
@@ -116,18 +116,18 @@ const Questions = () => {
             <tbody>
               {questions.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="text-center p-6 text-gray-500">
+                  <td colSpan="4" className="text-center p-6 text-slate-500">
                     No questions found.
                   </td>
                 </tr>
               ) : (
                 questions.map((question) => (
-                  <tr key={question.id} className="border-b hover:bg-gray-50">
+                  <tr key={question.id} className="border-b hover:bg-slate-50">
                     <td className="p-3">
                       <div>
                         <p className="font-medium">{question.text}</p>
                         {question.description && (
-                          <p className="text-sm text-gray-500">{question.description}</p>
+                          <p className="text-sm text-slate-500">{question.description}</p>
                         )}
                       </div>
                     </td>
@@ -157,7 +157,7 @@ const Questions = () => {
               <h2 className="text-xl font-bold">
                 {selectedQuestion ? 'Question Details' : 'Create Question'}
               </h2>
-              <button onClick={() => setShowModal(false)} className="text-gray-500 hover:text-gray-700">
+              <button onClick={() => setShowModal(false)} className="text-slate-500 hover:text-slate-700">
                 ✕
               </button>
             </div>
@@ -168,7 +168,7 @@ const Questions = () => {
                 <div>
                   <h3 className="font-semibold text-lg mb-2">{selectedQuestion.text}</h3>
                   {selectedQuestion.description && (
-                    <p className="text-gray-700">{selectedQuestion.description}</p>
+                    <p className="text-slate-700">{selectedQuestion.description}</p>
                   )}
                   {selectedQuestion.category && (
                     <span className="inline-block mt-2 px-2 py-1 bg-blue-100 text-blue-800 text-sm rounded">
@@ -181,7 +181,7 @@ const Questions = () => {
                   <h4 className="font-semibold mb-3">Responses ({selectedQuestion.responses?.length || 0})</h4>
                   <div className="space-y-4 max-h-96 overflow-y-auto">
                     {selectedQuestion.responses?.length === 0 ? (
-                      <p className="text-gray-500 text-center py-4">No responses yet</p>
+                      <p className="text-slate-500 text-center py-4">No responses yet</p>
                     ) : (
                       selectedQuestion.responses.map((response) => {
                         const totalScore = response.scores?.reduce((sum, score) => sum + score.points, 0) || 0;
@@ -190,24 +190,24 @@ const Questions = () => {
                             <div className="flex justify-between items-start mb-2">
                               <div>
                                 <p className="font-medium">{response.counselor?.fullName || response.counselor?.user?.username}</p>
-                                <p className="text-sm text-gray-600">
+                                <p className="text-sm text-slate-600">
                                   {new Date(response.createdAt).toLocaleString()}
                                 </p>
                               </div>
                               <div className="text-right">
-                                <p className="text-sm text-gray-600">Total Score</p>
+                                <p className="text-sm text-slate-600">Total Score</p>
                                 <p className="text-lg font-bold text-blue-600">{totalScore}</p>
                               </div>
                             </div>
-                            <p className="text-gray-700 mb-3">{response.answer}</p>
+                            <p className="text-slate-700 mb-3">{response.answer}</p>
                             {response.scores && response.scores.length > 0 && (
                               <div className="mt-3 pt-3 border-t">
-                                <p className="text-sm font-medium text-gray-700 mb-2">Scores:</p>
+                                <p className="text-sm font-medium text-slate-700 mb-2">Scores:</p>
                                 <div className="space-y-1">
                                   {response.scores.map((score) => (
                                     <div key={score.id} className="flex justify-between text-sm">
                                       <span>{score.category || 'General'}: {score.points} points</span>
-                                      {score.notes && <span className="text-gray-500">{score.notes}</span>}
+                                      {score.notes && <span className="text-slate-500">{score.notes}</span>}
                                     </div>
                                   ))}
                                 </div>

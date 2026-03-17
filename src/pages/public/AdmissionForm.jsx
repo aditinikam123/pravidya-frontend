@@ -4,6 +4,18 @@ import { useForm } from 'react-hook-form';
 import { leadAPI, institutionAPI, courseAPI } from '../../services/api';
 import toast from 'react-hot-toast';
 
+// Capture UTM and fbclid from URL query params (no hardcoding)
+function getUtmAndFbclid() {
+  if (typeof window === 'undefined' || !window.location?.search) return {};
+  const params = new URLSearchParams(window.location.search);
+  return {
+    utm_source: params.get('utm_source') || undefined,
+    utm_medium: params.get('utm_medium') || undefined,
+    utm_campaign: params.get('utm_campaign') || undefined,
+    fbclid: params.get('fbclid') || undefined,
+  };
+}
+
 const DEFAULT_FORM_FIELDS = {
   parentName: true, parentMobile: true, parentEmail: true, parentCity: true,
   preferredLanguage: true, studentName: true, dateOfBirth: true, gender: true,
@@ -75,11 +87,9 @@ const AdmissionForm = () => {
       if (response.data?.data?.institutions) {
         setInstitutions(response.data.data.institutions);
       } else {
-        console.error('Unexpected response format:', response.data);
         toast.error('Failed to load institutions');
       }
     } catch (error) {
-      console.error('Error fetching institutions:', error);
       toast.error('Failed to load institutions. Please refresh the page.');
     }
   };
@@ -98,11 +108,9 @@ const AdmissionForm = () => {
           toast.error('No active courses available for this institution');
         }
       } else {
-        console.error('Unexpected response format:', response.data);
         setCourses([]);
       }
     } catch (error) {
-      console.error('Error fetching courses:', error);
       const errorMsg = error.response?.data?.message || 'Failed to load courses';
       toast.error(errorMsg);
       setCourses([]);
@@ -146,6 +154,7 @@ const AdmissionForm = () => {
       }
 
       const f = formFields;
+      const utmAndFbclid = getUtmAndFbclid();
       const formData = {
         parentName: (data.parentName || '').trim(),
         parentMobile: (data.parentMobile || '').trim(),
@@ -164,11 +173,8 @@ const AdmissionForm = () => {
         preferredCounselingMode: data.preferredCounselingMode,
         notes: f.notes !== false ? (data.notes?.trim() || '') : '',
         consent: true,
+        ...utmAndFbclid,
       };
-
-      console.log('Submitting form data:', formData);
-      console.log('Institution ID:', formData.institution);
-      console.log('Course ID:', formData.course);
 
       const response = await leadAPI.create(formData);
       
@@ -179,9 +185,6 @@ const AdmissionForm = () => {
         throw new Error('Invalid response from server');
       }
     } catch (error) {
-      console.error('Form submission error:', error);
-      console.error('Error response:', error.response?.data);
-      
       const message = error.response?.data?.message || error.message || 'Failed to submit form. Please try again.';
       toast.error(message);
       

@@ -24,7 +24,7 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/pravidya/acme/veeman/login" replace />;
   }
 
   if (allowedRoles.length > 0 && !allowedRoles.includes(user?.role)) {
@@ -53,7 +53,7 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
               onClick={() => {
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
-                window.location.href = '/admin/login';
+                window.location.href = '/pravidya/acme/veeman/login';
               }}
               className="btn-primary"
             >

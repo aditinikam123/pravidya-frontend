@@ -1,9 +1,19 @@
 import { useState, useEffect } from 'react';
 import { format } from 'date-fns';
+import { Video, FileText, FileSpreadsheet, Presentation, Link2, Search, File, Clock, Package, Calendar } from 'lucide-react';
 import { trainingModuleAPI, schoolAPI, counselorAPI } from '../../services/api';
 import toast from 'react-hot-toast';
 
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+const CONTENT_TYPE_ICONS = {
+  VIDEO: Video,
+  PDF: FileText,
+  DOCUMENT: FileText,
+  EXCEL: FileSpreadsheet,
+  PPT: Presentation,
+  LINK: Link2,
+};
+
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
 
 function formatFileSize(bytes) {
   if (bytes == null || bytes === 0) return '—';
@@ -87,17 +97,17 @@ function getVideoPreviewUrl(module) {
 }
 
 const CONTENT_TYPES = [
-  { value: 'VIDEO', label: 'Video', icon: '🎥', iconColor: 'text-purple-600' },
-  { value: 'PDF', label: 'PDF', icon: '📄', iconColor: 'text-red-600' },
-  { value: 'DOCUMENT', label: 'Document (DOC/DOCX)', icon: '📘', iconColor: 'text-blue-600' },
-  { value: 'EXCEL', label: 'Excel (XLS/XLSX)', icon: '📊', iconColor: 'text-emerald-600' },
-  { value: 'PPT', label: 'PPT/PPTX', icon: '🖼️', iconColor: 'text-amber-600' },
-  { value: 'LINK', label: 'Link (URL)', icon: '🔗', iconColor: 'text-gray-600' },
+  { value: 'VIDEO', label: 'Video', iconColor: 'text-purple-600' },
+  { value: 'PDF', label: 'PDF', iconColor: 'text-red-600' },
+  { value: 'DOCUMENT', label: 'Document (DOC/DOCX)', iconColor: 'text-blue-600' },
+  { value: 'EXCEL', label: 'Excel (XLS/XLSX)', iconColor: 'text-emerald-600' },
+  { value: 'PPT', label: 'PPT/PPTX', iconColor: 'text-amber-600' },
+  { value: 'LINK', label: 'Link (URL)', iconColor: 'text-gray-600' },
 ];
 
-function getContentTypeIcon(contentType) {
-  const t = CONTENT_TYPES.find((c) => c.value === contentType);
-  return t?.icon ?? '📄';
+function getContentTypeIconComponent(contentType) {
+  const Icon = CONTENT_TYPE_ICONS[contentType] || File;
+  return Icon;
 }
 
 function getContentTypeBadgeColor(contentType) {
@@ -494,7 +504,7 @@ const TrainingModules = () => {
           </>
         ) : (
           <div className={`w-full h-full flex flex-col items-center justify-center gap-2 p-4 ${typeInfo?.iconColor || 'text-gray-600'}`}>
-            <span className="text-5xl">{getContentTypeIcon(module.contentType)}</span>
+            {(() => { const Icon = getContentTypeIconComponent(module.contentType); return <Icon className="w-14 h-14" strokeWidth={1.5} />; })()}
             <span className={`text-xs px-2 py-1 rounded font-medium ${getContentTypeBadgeColor(module.contentType)}`}>{module.contentType || 'DOCUMENT'}</span>
           </div>
         )}
@@ -520,7 +530,7 @@ const TrainingModules = () => {
 
       <div className="flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-[200px] max-w-md">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" aria-hidden="true">🔍</span>
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
           <input
             type="text"
             placeholder="Search modules..."
@@ -911,10 +921,10 @@ const TrainingModules = () => {
                           <p className="text-sm text-gray-500 line-clamp-2 mb-2">{module.description}</p>
                         )}
                         <div className="flex items-center gap-2 text-sm text-gray-600 mb-2 flex-wrap">
-                          {module.contentType === 'VIDEO' && module.duration && <span>⏱ {module.duration} min</span>}
-                          {(module.fileSize != null && module.fileSize > 0) && <span>📦 {formatFileSize(module.fileSize)}</span>}
+                          {module.contentType === 'VIDEO' && module.duration && <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {module.duration} min</span>}
+                          {(module.fileSize != null && module.fileSize > 0) && <span className="inline-flex items-center gap-1"><Package className="w-3.5 h-3.5" /> {formatFileSize(module.fileSize)}</span>}
                           {module.createdAt && (
-                            <span title={format(new Date(module.createdAt), 'PPpp')}>📅 {format(new Date(module.createdAt), 'MMM d, yyyy h:mm a')}</span>
+                            <span className="inline-flex items-center gap-1" title={format(new Date(module.createdAt), 'PPpp')}><Calendar className="w-3.5 h-3.5" /> {format(new Date(module.createdAt), 'MMM d, yyyy h:mm a')}</span>
                           )}
                         </div>
                         <div className="flex items-center gap-2 mb-3 mt-auto">
@@ -1149,7 +1159,7 @@ const TrainingModules = () => {
                   <label className="block text-sm font-medium mb-1">Content Type *</label>
                   <select name="contentType" value={formData.contentType} onChange={handleInputChange} className="input-field">
                     {CONTENT_TYPES.map((t) => (
-                      <option key={t.value} value={t.value}>{t.icon} {t.label}</option>
+                      <option key={t.value} value={t.value}>{t.label}</option>
                     ))}
                   </select>
                 </div>
